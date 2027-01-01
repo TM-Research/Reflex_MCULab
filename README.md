@@ -39,8 +39,47 @@ Energy is estimated by summing mean current in mA × source setpoint in V × sam
 
 1. Open **Hardware Control**, select the board and expand **Flash guide**. Download the **AI guide** for the local programming commands.
 2. Check the relay, bank, USB identity and firmware image. Keep the two PPK2 output rails separate. Use one active relay across the bench for the automated flashing procedure.
-3. Run the read-only preflight for the powered target. For example, use `python3 ~/mculab/scripts/bench-preflight.py 2` for the AVR on IN2. Stop if the check fails.
+3. Run the read-only preflight for the powered target. For example, use `python3 ~/Reflex_MCULab/scripts/bench-preflight.py 2` for the AVR on IN2. Stop if the check fails.
 4. For an authorized firmware update, follow the matching board section in the local guide. Keep power stable until the write, verification and restart finish. Confirm a fresh application response.
 5. In **Power Profiler**, select the correct bank, record the workload and export the capture. Multiple active boards on one bank produce a combined reading.
 
-This repository contains the dashboard documentation and screenshots. The running application, local firmware, board-specific tools and private network settings remain on the lab Pi.
+## Run the dashboard
+
+The repository includes the React dashboard, FastAPI server, classic web console, GPIO monitor, measurement helpers, board-specific flashing scripts and tests. The default launch uses simulated relays and two simulated meters on localhost. Saved measurements are examples from the physical bench.
+
+On Raspberry Pi OS or Debian use Python 3.11 or newer, Node.js 22.12 or newer, npm, a C compiler, Python development headers, SWIG and the Python venv package. Install Chromium for browser tests.
+
+```bash
+git clone https://github.com/TM-Research/Reflex_MCULab.git
+cd Reflex_MCULab
+npm --prefix dashboard ci
+npm --prefix dashboard run build
+./run.sh
+```
+
+Open [MCU Lab](http://127.0.0.1:8000/lab/). The first launch installs Python dependencies in `venv/`. The build writes the web bundle to `frontend/lab/`. Rebuild after changing the React source or embedded guide. Set `PRM_PORT` to use a different port.
+
+## Connect a physical bench
+
+The public configuration uses placeholder serial numbers. Keep private identifiers and binary backups out of Git. Read [the operator guide](README-AI.md) and [PPK2 capture guide](README-PPK2.md) before hardware operation.
+
+1. Stop the simulator. Use a dedicated Pi with no other process controlling GPIO or the meters. Copy `relay.example.json` to `relay.local.json` and `labels.example.json` to `labels.local.json`. Verify the BCM pins, active-low relay polarity, board labels and isolated target supplies against the actual wiring.
+2. With hardware verified, run `PRM_SIMULATE=0 ./run.sh`. Keep the control API on a trusted host. It has no built-in authentication. The optional user service templates in `systemd/` assume a checkout at `~/Reflex_MCULab`.
+3. With all relays off, assign the two physical meters by USB serial in **System Settings**. Assign A to COM1–4 and B to COM5–8. The server saves assignments in `data/ppk-banks.json`. Confirm the source setpoints and wiring before enabling outputs.
+4. For board recognition and programming, substitute the identifiers in a **private working copy** of `dashboard/boards.js`, `dashboard/targets.json`, `dashboard/baseline.json`, the guides, `scripts/bench-preflight.py` and the corresponding `tools/` scripts. Rebuild the dashboard. Confirm tool paths and known firmware hashes before running any programming command.
+
+Flashing needs separately provisioned board firmware, bootloaders, development libraries and programmer tools. The helper scripts target the specific lab applications. The ESP32 research manifest supplies metadata for validation. Separate research runners, datasets, vendor SDKs, generated builds, private device dumps and local service credentials are excluded.
+
+## Tests
+
+Run these commands from the project directory with the simulation running. Browser tests expect `/usr/bin/chromium`. For an alternate server port set `MCU_URL` to the simulator URL without a trailing slash.
+
+```bash
+PRM_SIMULATE=1 venv/bin/python -m unittest discover -s tests
+cd dashboard
+node --test energy.test.mjs
+node check-energy.mjs
+node check-profiler.mjs
+node check-rack.mjs
+npm test
+```

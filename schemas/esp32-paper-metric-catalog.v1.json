@@ -1,0 +1,672 @@
+{
+  "schema_id": "esp32-paper-metric-catalog.v1",
+  "schema_version": 1,
+  "metrics": [
+    {
+      "key": "accuracy.final_test",
+      "category": "accuracy",
+      "unit": "ratio",
+      "source": "result metrics parsed from ESP32_Paper result JSON",
+      "reproducibility_path": "summary.metrics[].accuracy_final_test",
+      "aggregation": ["value", "mean", "std", "min", "max", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "accuracy.precision",
+      "category": "accuracy",
+      "unit": "ratio",
+      "source": "classification statistics parsed from ESP32_Paper result JSON",
+      "reproducibility_path": "summary.metrics[].precision",
+      "aggregation": ["value", "mean", "std", "min", "max", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "accuracy.recall",
+      "category": "accuracy",
+      "unit": "ratio",
+      "source": "classification statistics parsed from ESP32_Paper result JSON",
+      "reproducibility_path": "summary.metrics[].recall",
+      "aggregation": ["value", "mean", "std", "min", "max", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "accuracy.f1_score",
+      "category": "accuracy",
+      "unit": "ratio",
+      "source": "classification statistics parsed from ESP32_Paper result JSON",
+      "reproducibility_path": "summary.metrics[].f1_score",
+      "aggregation": ["value", "mean", "std", "min", "max", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "accuracy.confusion_matrix",
+      "category": "accuracy",
+      "unit": "count",
+      "source": "TP/TN/FP/FN classification counts parsed from ESP32_Paper result JSON",
+      "reproducibility_path": "summary.metrics[].confusion_matrix",
+      "aggregation": ["sum", "value"],
+      "required_for_publication": true
+    },
+    {
+      "key": "accuracy.false_positive_rate",
+      "category": "accuracy",
+      "unit": "ratio",
+      "source": "classification statistics parsed from ESP32_Paper result JSON or derived from confusion matrix counts",
+      "reproducibility_path": "summary.metrics[].false_positive_rate",
+      "aggregation": ["value", "mean", "std", "min", "max", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "accuracy.false_negative_rate",
+      "category": "accuracy",
+      "unit": "ratio",
+      "source": "classification statistics parsed from ESP32_Paper result JSON or derived from confusion matrix counts",
+      "reproducibility_path": "summary.metrics[].false_negative_rate",
+      "aggregation": ["value", "mean", "std", "min", "max", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "timing.train_throughput",
+      "category": "timing",
+      "unit": "samples/s",
+      "source": "firmware/runner timing normalized by train sample count",
+      "reproducibility_path": "summary.metrics[].train_throughput_samples_s",
+      "aggregation": ["mean", "std", "min", "max", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "timing.inference_latency",
+      "category": "timing",
+      "unit": "ms/sample",
+      "source": "firmware/runner timing normalized by test sample count",
+      "reproducibility_path": "summary.metrics[].test_latency_ms",
+      "aggregation": ["mean", "std", "min", "max", "median", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "timing.train_duration",
+      "category": "timing",
+      "unit": "s",
+      "source": "firmware/runner phase timing for training wake-active interval",
+      "reproducibility_path": "summary.metrics[].train_duration_s",
+      "aggregation": ["mean", "std", "min", "max", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "timing.inference_duration",
+      "category": "timing",
+      "unit": "s",
+      "source": "firmware/runner phase timing for inference wake-active interval",
+      "reproducibility_path": "summary.metrics[].test_duration_s",
+      "aggregation": ["mean", "std", "min", "max", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "timing.train_cycles_per_sample",
+      "category": "timing",
+      "unit": "cycles/sample",
+      "source": "firmware platform cycle counter around model training hot path",
+      "reproducibility_path": "summary.metrics[].train_cycles_per_sample",
+      "aggregation": ["mean", "std", "min", "max", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "timing.inference_cycles_per_sample",
+      "category": "timing",
+      "unit": "cycles/sample",
+      "source": "firmware platform cycle counter around model inference hot path",
+      "reproducibility_path": "summary.metrics[].test_cycles_per_sample",
+      "aggregation": ["mean", "std", "min", "max", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.effective_uart_bps",
+      "category": "transport",
+      "unit": "bit/s",
+      "source": "firmware protocol stats when available, otherwise host timing marked partial",
+      "reproducibility_path": "summary.metrics[].transport_health.effective_uart_bps",
+      "aggregation": ["mean", "std", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.uart_utilization",
+      "category": "transport",
+      "unit": "ratio",
+      "source": "effective UART bit rate divided by configured UART theoretical line rate",
+      "reproducibility_path": "summary.metrics[].transport_health.uart_utilization",
+      "aggregation": ["mean", "std", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.uart_gap_ratio",
+      "category": "transport",
+      "unit": "ratio",
+      "source": "one minus effective UART utilization against configured UART theoretical line rate",
+      "reproducibility_path": "summary.metrics[].transport_health.uart_gap_ratio",
+      "aggregation": ["mean", "std", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.uart_gap_bps",
+      "category": "transport",
+      "unit": "bit/s",
+      "source": "configured UART theoretical line rate minus observed effective UART bit rate",
+      "reproducibility_path": "summary.metrics[].transport_health.uart_gap_bps",
+      "aggregation": ["mean", "std", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.protocol_payload_efficiency",
+      "category": "transport",
+      "unit": "ratio",
+      "source": "observed wire bytes minus canonical ABI frame overhead, divided by observed wire bytes",
+      "reproducibility_path": "summary.metrics[].transport_health.protocol_payload_efficiency",
+      "aggregation": ["mean", "std", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.effective_payload_bps",
+      "category": "transport",
+      "unit": "bit/s",
+      "source": "effective UART bit rate multiplied by observed protocol payload efficiency",
+      "reproducibility_path": "summary.metrics[].transport_health.effective_payload_bps",
+      "aggregation": ["mean", "std", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.theoretical_payload_bps",
+      "category": "transport",
+      "unit": "bit/s",
+      "source": "configured UART theoretical line rate multiplied by observed protocol payload efficiency",
+      "reproducibility_path": "summary.metrics[].transport_health.theoretical_payload_bps",
+      "aggregation": ["mean", "std", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.payload_bps_gap",
+      "category": "transport",
+      "unit": "bit/s",
+      "source": "payload-adjusted theoretical bit rate minus observed effective payload bit rate",
+      "reproducibility_path": "summary.metrics[].transport_health.payload_bps_gap",
+      "aggregation": ["mean", "std", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.payload_bps_gap_ratio",
+      "category": "transport",
+      "unit": "ratio",
+      "source": "one minus effective payload bit rate divided by payload-adjusted theoretical bit rate",
+      "reproducibility_path": "summary.metrics[].transport_health.payload_bps_gap_ratio",
+      "aggregation": ["mean", "std", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.host_tx_bytes",
+      "category": "transport",
+      "unit": "bytes",
+      "source": "observed host-side serial bytes written by the experiment runner",
+      "reproducibility_path": "summary.metrics[].transport_health.host_tx_bytes",
+      "aggregation": ["sum", "mean", "std", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.bytes_per_sample",
+      "category": "transport",
+      "unit": "bytes/sample",
+      "source": "observed serial bytes sent divided by samples sent for the run",
+      "reproducibility_path": "summary.metrics[].transport_health.bytes_per_sample",
+      "aggregation": ["mean", "std", "min", "max", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.protocol_payload_bytes",
+      "category": "transport",
+      "unit": "bytes",
+      "source": "observed wire bytes minus canonical ABI frame overhead",
+      "reproducibility_path": "summary.metrics[].transport_health.protocol_payload_bytes",
+      "aggregation": ["sum", "mean", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.protocol_overhead_bytes",
+      "category": "transport",
+      "unit": "bytes",
+      "source": "canonical transport ABI frame overhead multiplied by observed frame count",
+      "reproducibility_path": "summary.metrics[].transport_health.protocol_overhead_bytes",
+      "aggregation": ["sum", "mean", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.protocol_overhead_bytes_per_frame",
+      "category": "transport",
+      "unit": "bytes/frame",
+      "source": "canonical transport ABI frame overhead divided by observed frame count",
+      "reproducibility_path": "summary.metrics[].transport_health.protocol_overhead_bytes_per_frame",
+      "aggregation": ["value", "mean", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.host_write_elapsed",
+      "category": "transport",
+      "unit": "s",
+      "source": "host-side serial writer elapsed time measured by the experiment runner",
+      "reproducibility_path": "summary.metrics[].transport_health.host_write_elapsed_s",
+      "aggregation": ["mean", "std", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.host_write_calls",
+      "category": "transport",
+      "unit": "count",
+      "source": "host-side serial write call count measured by the experiment runner",
+      "reproducibility_path": "summary.metrics[].transport_health.host_write_calls",
+      "aggregation": ["sum", "count", "mean", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.host_write_latency",
+      "category": "transport",
+      "unit": "ms",
+      "source": "host-side serial write latency distribution measured by the experiment runner",
+      "reproducibility_path": "summary.metrics[].transport_health.host_write_latency_ms",
+      "aggregation": ["mean", "std", "min", "max", "median", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.host_read_latency",
+      "category": "transport",
+      "unit": "ms",
+      "source": "host-side serial read latency distribution measured by the experiment runner",
+      "reproducibility_path": "summary.metrics[].transport_health.host_read_latency_ms",
+      "aggregation": ["mean", "std", "min", "max", "median", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.ack_latency",
+      "category": "transport",
+      "unit": "ms",
+      "source": "runner-measured elapsed time from outbound frame to matching ACK frame",
+      "reproducibility_path": "summary.metrics[].transport_health.ack_latency_ms",
+      "aggregation": ["mean", "std", "min", "max", "median", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.done_latency",
+      "category": "transport",
+      "unit": "ms",
+      "source": "runner-measured elapsed time from command/phase start to matching DONE frame",
+      "reproducibility_path": "summary.metrics[].transport_health.done_latency_ms",
+      "aggregation": ["mean", "std", "min", "max", "median", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.sync_silence_retries",
+      "category": "transport",
+      "unit": "count",
+      "source": "host-side idempotent OPC_SYNC resend counter after bounded silence interval",
+      "reproducibility_path": "summary.metrics[].transport_health.sync_silence_retries",
+      "aggregation": ["sum", "count", "mean", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.sync_silence_resend_interval",
+      "category": "transport",
+      "unit": "ms",
+      "source": "hash-addressed transport ABI runtime bound for idempotent OPC_SYNC silence recovery",
+      "reproducibility_path": "summary.metrics[].transport_health.sync_silence_resend_interval_ms",
+      "aggregation": ["value", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.sync_incomplete_retries",
+      "category": "transport",
+      "unit": "count",
+      "source": "host-side retry counter for incomplete OPC_SYNC handshakes after partial device response",
+      "reproducibility_path": "summary.metrics[].transport_health.sync_incomplete_retries",
+      "aggregation": ["sum", "count", "mean", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.sync_timeout_count",
+      "category": "transport",
+      "unit": "count",
+      "source": "host-side bounded OPC_SYNC certification timeout counter",
+      "reproducibility_path": "summary.metrics[].transport_health.sync_timeout_count",
+      "aggregation": ["sum", "count", "mean", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.sync_incomplete_backoff",
+      "category": "transport",
+      "unit": "ms",
+      "source": "hash-addressed transport ABI runtime bound for incomplete OPC_SYNC retry backoff",
+      "reproducibility_path": "summary.metrics[].transport_health.sync_incomplete_backoff_ms",
+      "aggregation": ["value", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.service_frame_budget",
+      "category": "transport",
+      "unit": "frames/pass",
+      "source": "hash-addressed transport ABI runtime bound for firmware transport service-loop burst draining",
+      "reproducibility_path": "summary.metrics[].transport_health.transport_service_frame_budget",
+      "aggregation": ["value", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.zero_copy_hot_path_count",
+      "category": "transport",
+      "unit": "paths",
+      "source": "hash-addressed transport ABI optimization contract zero_copy_hot_path",
+      "reproducibility_path": "summary.metrics[].transport_health.zero_copy_hot_path_count",
+      "aggregation": ["value", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.bounded_copy_path_count",
+      "category": "transport",
+      "unit": "paths",
+      "source": "hash-addressed transport ABI optimization contract bounded_copy_paths",
+      "reproducibility_path": "summary.metrics[].transport_health.bounded_copy_path_count",
+      "aggregation": ["value", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.bounded_copy_max_payload",
+      "category": "transport",
+      "unit": "bytes",
+      "source": "hash-addressed transport ABI optimization contract bounded_copy_paths[].max_payload_bytes",
+      "reproducibility_path": "summary.metrics[].transport_health.bounded_copy_max_payload_bytes",
+      "aggregation": ["value", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.max_tx_writes_per_frame",
+      "category": "transport",
+      "unit": "writes/frame",
+      "source": "hash-addressed transport ABI optimization contract max_tx_writes_per_frame",
+      "reproducibility_path": "summary.metrics[].transport_health.max_tx_writes_per_frame",
+      "aggregation": ["value", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.coalesced_payload_max",
+      "category": "transport",
+      "unit": "bytes",
+      "source": "hash-addressed transport ABI optimization contract coalesced_payload_max_bytes",
+      "reproducibility_path": "summary.metrics[].transport_health.coalesced_payload_max_bytes",
+      "aggregation": ["value", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.serial_adapter_benchmark",
+      "category": "transport",
+      "unit": "evidence",
+      "source": "USB-UART adapter sweep for buffer sizes, timeout settings, drain behavior, throughput, latency, and fault counters",
+      "reproducibility_path": "summary.metrics[].transport_health.serial_adapter_benchmark",
+      "aggregation": ["value", "count"],
+      "required_for_publication": true
+    },
+    {
+      "key": "transport.fault_count",
+      "category": "transport",
+      "unit": "count",
+      "source": "firmware UART/protocol counters",
+      "reproducibility_path": "summary.metrics[].transport_health.uart_fault_metrics",
+      "aggregation": ["sum", "count"],
+      "required_for_publication": true
+    },
+    {
+      "key": "runtime.raw_onchip_attestation_status",
+      "category": "runtime",
+      "unit": "status",
+      "source": "schema-backed raw on-chip attestation emitted by workload report normalization",
+      "reproducibility_path": "summary.metrics[].onchip_attestation.status",
+      "aggregation": ["value", "count"],
+      "required_for_publication": true
+    },
+    {
+      "key": "runtime.train_phase_rows",
+      "category": "runtime",
+      "unit": "rows",
+      "source": "workload summary runtime_phase_evidence train_duration_rows",
+      "reproducibility_path": "summary.runtime_phase_evidence.train_duration_rows",
+      "aggregation": ["count", "value"],
+      "required_for_publication": true
+    },
+    {
+      "key": "runtime.infer_phase_rows",
+      "category": "runtime",
+      "unit": "rows",
+      "source": "workload summary runtime_phase_evidence test_duration_rows",
+      "reproducibility_path": "summary.runtime_phase_evidence.test_duration_rows",
+      "aggregation": ["count", "value"],
+      "required_for_publication": true
+    },
+    {
+      "key": "runtime.phase_cycle_rows",
+      "category": "runtime",
+      "unit": "rows",
+      "source": "workload summary runtime_phase_evidence train/test cycle row counts",
+      "reproducibility_path": "summary.runtime_phase_evidence.train_cycle_rows+summary.runtime_phase_evidence.test_cycle_rows",
+      "aggregation": ["count", "value"],
+      "required_for_publication": true
+    },
+    {
+      "key": "runtime.phase_done_timing_rows",
+      "category": "runtime",
+      "unit": "rows",
+      "source": "workload summary runtime_phase_evidence DONE timing row count",
+      "reproducibility_path": "summary.runtime_phase_evidence.done_timing_rows",
+      "aggregation": ["count", "value"],
+      "required_for_publication": true
+    },
+    {
+      "key": "runtime.raw_onchip_blockers",
+      "category": "runtime",
+      "unit": "count",
+      "source": "schema-backed raw on-chip attestation blocking_reasons list",
+      "reproducibility_path": "summary.metrics[].onchip_attestation.blocking_reasons",
+      "aggregation": ["count", "sum", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "runtime.firmware_input_real",
+      "category": "runtime",
+      "unit": "boolean",
+      "source": "firmware protocol stats attesting the device consumed raw real-valued samples",
+      "reproducibility_path": "summary.metrics[].onchip_attestation.firmware_input_real",
+      "aggregation": ["value", "count"],
+      "required_for_publication": true
+    },
+    {
+      "key": "runtime.firmware_preprocess_mode",
+      "category": "runtime",
+      "unit": "enum",
+      "source": "firmware protocol stats attesting the on-device preprocessing mode",
+      "reproducibility_path": "summary.metrics[].onchip_attestation.firmware_preprocess_mode",
+      "aggregation": ["value", "count"],
+      "required_for_publication": true
+    },
+    {
+      "key": "power.train_energy",
+      "category": "power",
+      "unit": "uJ/sample",
+      "source": "bench power phase summary aligned to train phase",
+      "reproducibility_path": "bench_power_summary[].phase=train",
+      "aggregation": ["mean", "std", "min", "max", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "power.inference_energy",
+      "category": "power",
+      "unit": "uJ/sample",
+      "source": "bench power phase summary aligned to inference/test phase",
+      "reproducibility_path": "bench_power_summary[].phase=infer",
+      "aggregation": ["mean", "std", "min", "max", "ci95"],
+      "required_for_publication": true
+    },
+    {
+      "key": "memory.model_memory",
+      "category": "memory",
+      "unit": "bytes",
+      "source": "firmware-reported model/runtime memory",
+      "reproducibility_path": "summary.metrics[].model_memory_bytes",
+      "aggregation": ["mean", "std", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "memory.model_memory_nested",
+      "category": "memory",
+      "unit": "bytes",
+      "source": "firmware-reported model/runtime memory mirrored inside row memory evidence",
+      "reproducibility_path": "summary.metrics[].memory.model_memory_bytes",
+      "aggregation": ["mean", "std", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "memory.free_heap",
+      "category": "memory",
+      "unit": "bytes",
+      "source": "ESP-IDF heap telemetry captured after run",
+      "reproducibility_path": "summary.metrics[].free_heap_bytes",
+      "aggregation": ["mean", "std", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "memory.stack_high_water",
+      "category": "memory",
+      "unit": "bytes",
+      "source": "ESP-IDF task stack high-water telemetry",
+      "reproducibility_path": "summary.metrics[].stack_high_water_bytes",
+      "aggregation": ["mean", "std", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "memory.malloc_calls_during_training",
+      "category": "memory",
+      "unit": "count",
+      "source": "MEMPROF v2 firmware phase counter for dynamic allocations during model training",
+      "reproducibility_path": "summary.metrics[].memory.malloc_calls_during_training",
+      "aggregation": ["value", "sum", "mean", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "memory.malloc_calls_during_testing",
+      "category": "memory",
+      "unit": "count",
+      "source": "MEMPROF v2 firmware phase counter for dynamic allocations during model inference/testing",
+      "reproducibility_path": "summary.metrics[].memory.malloc_calls_during_testing",
+      "aggregation": ["value", "sum", "mean", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "memory.no_heap_after_init",
+      "category": "memory",
+      "unit": "boolean",
+      "source": "derived MEMPROF v2 invariant: train/test allocation counters remain zero after model initialization",
+      "reproducibility_path": "summary.metrics[].memory.no_heap_after_init",
+      "aggregation": ["value", "count"],
+      "required_for_publication": true
+    },
+    {
+      "key": "artifact.firmware_size",
+      "category": "artifact",
+      "unit": "bytes",
+      "source": "hash-addressed firmware artifact on disk",
+      "reproducibility_path": "summary.resource_efficiency_evidence.firmware_artifacts[]",
+      "aggregation": ["value", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "artifact.firmware_flash_utilization",
+      "category": "artifact",
+      "unit": "ratio",
+      "source": "firmware artifact size divided by PlatformIO board_upload.maximum_size for the device env",
+      "reproducibility_path": "summary.resource_efficiency_evidence.firmware_artifacts[].flash_utilization",
+      "aggregation": ["value", "mean", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "environment.cpu_frequency",
+      "category": "environment",
+      "unit": "MHz",
+      "source": "ESP-IDF firmware profile configuration and device environment evidence",
+      "reproducibility_path": "summary.metrics[].environment.cpu_frequency_mhz",
+      "aggregation": ["value", "mean", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "environment.cpu_frequency_gap",
+      "category": "environment",
+      "unit": "MHz",
+      "source": "measured or resolved CPU frequency minus configured ESP-IDF profile frequency",
+      "reproducibility_path": "summary.metrics[].environment.cpu_frequency_gap_mhz",
+      "aggregation": ["value", "mean", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "comparison.accuracy_delta",
+      "category": "comparison",
+      "unit": "ratio",
+      "source": "raw on-chip final test accuracy minus host-preprocessed final test accuracy from schema-valid cross-job comparison evidence",
+      "reproducibility_path": "pipeline_comparison_report.comparisons[].deltas.accuracy",
+      "aggregation": ["value", "mean", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "comparison.train_sps_ratio",
+      "category": "comparison",
+      "unit": "ratio",
+      "source": "raw on-chip training throughput divided by host-preprocessed training throughput from paired publication-ready reports",
+      "reproducibility_path": "pipeline_comparison_report.comparisons[].deltas.train_sps_ratio",
+      "aggregation": ["value", "mean", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "comparison.test_latency_ratio",
+      "category": "comparison",
+      "unit": "ratio",
+      "source": "raw on-chip test latency divided by host-preprocessed test latency from paired publication-ready reports",
+      "reproducibility_path": "pipeline_comparison_report.comparisons[].deltas.test_latency_ratio",
+      "aggregation": ["value", "mean", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "comparison.train_energy_delta",
+      "category": "comparison",
+      "unit": "uJ/sample",
+      "source": "raw on-chip train energy per sample minus host-preprocessed train energy per sample from paired power evidence",
+      "reproducibility_path": "pipeline_comparison_report.comparisons[].deltas.train_energy_uj_per_sample",
+      "aggregation": ["value", "mean", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "comparison.infer_energy_delta",
+      "category": "comparison",
+      "unit": "uJ/sample",
+      "source": "raw on-chip inference energy per sample minus host-preprocessed inference energy per sample from paired power evidence",
+      "reproducibility_path": "pipeline_comparison_report.comparisons[].deltas.infer_energy_uj_per_sample",
+      "aggregation": ["value", "mean", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "comparison.bytes_per_sample_ratio",
+      "category": "comparison",
+      "unit": "ratio",
+      "source": "raw on-chip serial bytes per sample divided by host-preprocessed serial bytes per sample from paired transport evidence",
+      "reproducibility_path": "pipeline_comparison_report.comparisons[].deltas.bytes_per_sample_ratio",
+      "aggregation": ["value", "mean", "min", "max"],
+      "required_for_publication": true
+    },
+    {
+      "key": "comparison.uart_utilization_ratio",
+      "category": "comparison",
+      "unit": "ratio",
+      "source": "raw on-chip UART utilization divided by host-preprocessed UART utilization from paired transport evidence",
+      "reproducibility_path": "pipeline_comparison_report.comparisons[].deltas.uart_utilization_ratio",
+      "aggregation": ["value", "mean", "min", "max"],
+      "required_for_publication": true
+    }
+  ]
+}

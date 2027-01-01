@@ -1,0 +1,224 @@
+{
+  "schema_id": "esp32-paper-transport-abi.v1",
+  "schema_version": 1,
+  "project": "esp32_paper",
+  "protocol": {
+    "major": 2,
+    "minor": 0,
+    "stats_version": 6,
+    "magic": 42330,
+    "header_size": 10,
+    "checksum_size": 2,
+    "checksum_flag": 1
+  },
+  "frame_types": {
+    "record": 1,
+    "cmd": 2,
+    "sample_raw": 6,
+    "record_mc": 7,
+    "record_batch": 9,
+    "record_raw_batch": 10,
+    "ack": 129,
+    "stat": 130,
+    "ready": 131,
+    "done": 132,
+    "error": 133,
+    "metric": 134,
+    "memprof": 135,
+    "log": 136,
+    "mem_efficiency": 137,
+    "perf_bench": 138,
+    "protocol_stats": 139
+  },
+  "commands": {
+    "status": 63,
+    "sync": 89,
+    "reset": 82,
+    "reset_state": 114,
+    "start_train": 83,
+    "start_test": 86,
+    "buffer": 66,
+    "snapshot": 77,
+    "memprof": 80,
+    "show_final": 70,
+    "model_select": 76,
+    "queue_saturate": 81,
+    "config": 67
+  },
+  "preprocessors": {
+    "none": 0,
+    "online_standardize": 1,
+    "twine": 2
+  },
+  "models": {
+    "tm_sparse": 6,
+    "tm_vanilla": 7,
+    "tm_bo": 8
+  },
+  "payloads": {
+    "frame_header": {
+      "size": 10,
+      "offsets": {
+        "magic": 0,
+        "type": 2,
+        "flags": 3,
+        "len": 4,
+        "seq": 6
+      }
+    },
+    "config": {
+      "size": 4,
+      "offsets": {
+        "flags": 0,
+        "preproc_param0": 1,
+        "preproc_id": 2
+      }
+    },
+    "config_v2": {
+      "size": 15,
+      "offsets": {
+        "flags": 0,
+        "preproc_param0": 1,
+        "preproc_id": 2,
+        "tm_clauses": 4,
+        "tm_threshold": 6,
+        "tm_specificity": 8,
+        "tm_seed": 10,
+        "tm_init_density_pct": 14
+      }
+    },
+    "config_v3": {
+      "size": 17,
+      "offsets": {
+        "flags": 0,
+        "preproc_param0": 1,
+        "preproc_id": 2,
+        "tm_clauses": 4,
+        "tm_threshold": 6,
+        "tm_specificity": 8,
+        "tm_seed": 10,
+        "tm_init_density_pct": 14,
+        "model_nfeat": 15
+      }
+    },
+    "ready": { "size": 12 },
+    "ack_done": { "size": 8 },
+    "stat": { "size": 12 },
+    "metric": { "size": 24 },
+    "memprof_header": { "size": 76 },
+    "mem_efficiency": { "size": 76 },
+    "perf_bench": { "size": 124 },
+    "protocol_stats": { "size": 168 }
+  },
+  "optimization_contract": {
+    "wire_encoding": "little_endian_binary",
+    "checksum": "fletcher16_optional_per_frame",
+    "checksummed_frame_overhead_bytes": 12,
+    "unchecked_frame_overhead_bytes": 10,
+    "max_tx_writes_per_frame": 3,
+    "coalesced_payload_max_bytes": 168,
+    "coalesced_threshold_reason": "One UART write is used for firmware telemetry frames up to the largest fixed telemetry payload. Larger sample/data frames stay split as header, zero-copy payload, checksum to avoid copying hot-path sample bytes.",
+    "zero_copy_hot_path": [
+      "large_payload_tx",
+      "packed_bit_sample_body",
+      "batch_bitpack_payload_body"
+    ],
+    "bounded_copy_paths": [
+      {
+        "path": "small_telemetry_tx",
+        "max_payload_bytes": 168,
+        "reason": "Coalescing small fixed telemetry frames reduces UART driver calls and lock hold overhead with a bounded stack buffer."
+      },
+      {
+        "path": "header_checksum_tx",
+        "max_payload_bytes": 12,
+        "reason": "Header and checksum are generated firmware-owned bytes and must be materialized exactly once per frame."
+      }
+    ],
+    "throughput_formula": {
+      "uart_bits_per_byte": 10,
+      "payload_efficiency": "payload_bytes / (payload_bytes + overhead_bytes)",
+      "theoretical_payload_bps": "baud / uart_bits_per_byte * payload_efficiency"
+    },
+    "hot_path_constraints": [
+      "no_dynamic_allocation",
+      "caller_owned_encode_plan",
+      "bounded_decode_buffers",
+      "single_tx_lock_per_frame",
+      "no_public_internal_helper_headers"
+    ]
+  },
+  "runtime_bounds": {
+    "tx_lock_timeout_ms": {
+      "value": 1000,
+      "reason": "Bounds firmware TX-lock waits to one second so contention is observable and counted without allowing an experiment phase to block forever."
+    },
+    "decoder_max_payload_len": {
+      "value": 65535,
+      "reason": "The wire header carries payload length as uint16_t, so the decoder limit is the exact protocol maximum and rejects impossible larger frames."
+    },
+    "decoder_default_capacity_bytes": {
+      "value": 65547,
+      "formula": "header_size + checksum_size + decoder_max_payload_len",
+      "reason": "The host decoder can buffer exactly one maximum-size checksummed frame, which is the minimum complete-frame capacity for deterministic resync."
+    },
+    "decoder_initial_capacity_cap_bytes": {
+      "value": 4096,
+      "reason": "The Rust host decoder starts with a small allocation and grows only when larger frames arrive, reducing idle memory while preserving full-frame capacity."
+    },
+    "transport_service_frame_budget": {
+      "value": 32,
+      "reason": "The firmware transport task services at most 32 frames per scheduler pass, draining realistic UART bursts without making the control loop unbounded or starving beacon/yield points."
+    },
+    "sync_drain_timeout_ms": {
+      "value": 1000,
+      "reason": "Firmware OPC_SYNC waits up to 25 ms for the compute queue to drain before reporting ERR_INCOMPLETE, eliminating avoidable host retry round trips while keeping the barrier bounded."
+    },
+    "sync_silence_resend_interval_ms": {
+      "value": 50,
+      "reason": "The host resends idempotent OPC_SYNC after 50 ms of silence, bounding wall-clock recovery from missed DONE frames while keeping retry traffic negligible at 2 Mbaud."
+    },
+    "sync_incomplete_backoff_ms": {
+      "value": 10,
+      "reason": "The host backs off 10 ms after ERR_INCOMPLETE before retrying OPC_SYNC, giving the compute queue time to drain without adding a large fixed penalty to short smoke runs."
+    }
+  },
+  "verification_strategy": {
+    "fast_first": [
+      "schema_hash_validation",
+      "protocol_constant_tests",
+      "transport_public_surface_tests",
+      "parser_decode_tests",
+      "verifier_summary_tests"
+    ],
+    "build_policy": {
+      "default": "incremental_affected_environment",
+      "serialize_platformio": true,
+      "avoid_clean_build_unless": [
+        "sdkconfig_changed",
+        "partition_changed",
+        "framework_version_changed",
+        "compiler_or_target_abi_changed"
+      ]
+    },
+    "hardware_policy": {
+      "flash_only_when": [
+        "firmware_binary_hash_changed",
+        "device_profile_changed",
+        "transport_or_runtime_contract_changed"
+      ],
+      "smoke_before_matrix": true,
+      "parallelize_only_with_exclusive_serial_and_power_locks": true
+    },
+    "evidence_keys": [
+      "manifest_sha256",
+      "schema_sha256",
+      "firmware_binary_sha256",
+      "device_id",
+      "serial_port",
+      "power_relay_id",
+      "job_id",
+      "result_artifact_sha256"
+    ]
+  }
+}

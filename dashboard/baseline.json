@@ -1,0 +1,80 @@
+[
+  {
+    "relay": "IN1",
+    "bank": "A",
+    "serial": "METER_A_ID",
+    "board": "MSP430FR2476",
+    "result": "18810 bytes verified. S2 event triggered via RAM and UART returned 23.43 C.",
+    "source_set_V": 3.3,
+    "sampled_s": 10,
+    "elapsed_s": 12.584,
+    "avg_mA": 6.15865,
+    "avg_mW": 20.32354,
+    "energy_mJ": 203.23539
+  },
+  {
+    "relay": "IN2",
+    "bank": "A",
+    "serial": "METER_A_ID",
+    "board": "AVR64DU32",
+    "result": "Build B verified and native USB restart confirmed.",
+    "source_set_V": 3.3,
+    "sampled_s": 10,
+    "elapsed_s": 12.558,
+    "avg_mA": 5.58568,
+    "avg_mW": 18.43274,
+    "energy_mJ": 184.32738
+  },
+  {
+    "relay": "IN3",
+    "bank": "A",
+    "serial": "METER_A_ID",
+    "board": "Pico 2 WH",
+    "result": "MicroPython 1.30.0 verified and USB PASS 42 received.",
+    "source_set_V": 3.3,
+    "sampled_s": 10,
+    "elapsed_s": 11.78,
+    "avg_mA": 22.70212,
+    "avg_mW": 74.91701,
+    "energy_mJ": 749.17009
+  },
+  {
+    "relay": "IN6",
+    "bank": "B",
+    "serial": "METER_B_ID",
+    "board": "EFM8BB51",
+    "result": "Application page CRC verified and BB51 OK received.",
+    "source_set_V": 3.3,
+    "sampled_s": 10,
+    "elapsed_s": 12.584,
+    "avg_mA": 1.53696,
+    "avg_mW": 5.07197,
+    "energy_mJ": 50.71973
+  },
+  {
+    "relay": "IN7",
+    "bank": "B",
+    "serial": "METER_B_ID",
+    "board": "SiWx917",
+    "result": "Build G eafe6f9f verified after reboot, NWP and RAM ready.",
+    "source_set_V": 3.3,
+    "sampled_s": 10,
+    "elapsed_s": 12.62,
+    "avg_mA": 18.37019,
+    "avg_mW": 60.62164,
+    "energy_mJ": 606.21636
+  },
+  {
+    "relay": "IN8",
+    "bank": "B",
+    "serial": "METER_B_ID",
+    "board": "ESP32-C3",
+    "result": "MicroPython 1.30.0 flash digest and three heartbeat messages verified.",
+    "source_set_V": 3.3,
+    "sampled_s": 10,
+    "elapsed_s": 12.602,
+    "avg_mA": 17.40541,
+    "avg_mW": 57.43787,
+    "energy_mJ": 574.37867
+  }
+]

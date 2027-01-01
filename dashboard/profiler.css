@@ -1,0 +1,169 @@
+.profPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.profPanel {
+  min-width: 0;
+  padding: 18px;
+  background: #111822;
+  border: 1px solid #303b4c;
+  border-radius: 12px;
+  container-type: inline-size;
+}
+.profPanel.chosen {
+  border-color: color-mix(in srgb, var(--tone) 65%, #111822);
+}
+.profHead,
+.profMeta,
+.profTools,
+.profFoot,
+.profStats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #aebdd0;
+  font-size: 13px;
+}
+.profPanel button,
+.profPanel select {
+  padding: 8px 10px;
+  color: #dfebfa;
+  background: #1b2533;
+  font-size: 13px;
+}
+.profPanel button:hover:enabled {
+  border-color: var(--tone);
+}
+.profHead .profName {
+  color: var(--tone);
+  font-weight: 680;
+  font-size: 22px;
+  padding: 3px 0;
+  background: none;
+  border: none;
+}
+.profHead span + span {
+  margin-left: auto;
+}
+.profHead .streaming {
+  color: #5ce3b0;
+}
+.profHead .streaming:before {
+  content: "● ";
+  font-size: 11px;
+}
+.profMeta,
+.profFoot {
+  justify-content: space-between;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.profMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0;
+}
+.profMetrics button {
+  display: block;
+  text-align: left;
+  color: #b3c2d4;
+  padding: 12px;
+  background: #141e2a;
+  overflow-wrap: anywhere;
+}
+.profMetrics button[aria-pressed="true"] {
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 9%, #101824);
+}
+.profMetrics code {
+  display: block;
+  margin-top: 6px;
+  color: white;
+  font: 600 clamp(15px, 4.4cqw, 27px) monospace;
+  letter-spacing: -0.04em;
+}
+.profMetrics button[aria-pressed="true"] code {
+  color: var(--tone);
+}
+.profMetrics small {
+  font-size: 13px;
+  font-weight: 400;
+}
+.profTools h2 {
+  color: #edf3ff;
+  font-size: 16px;
+}
+.profTools {
+  flex-wrap: wrap;
+}
+.profPanel .chart {
+  height: clamp(210px, 30vh, 460px);
+  margin: 10px 0;
+  background: #0c1119;
+  border-radius: 6px;
+  padding-top: 6px;
+}
+.profStats {
+  justify-content: space-around;
+  text-align: center;
+  border-block: 1px solid #2a3545;
+  padding: 12px 0;
+}
+.profStats code {
+  display: block;
+  color: #e5edfa;
+  margin-top: 4px;
+  font-size: clamp(12px, 3cqw, 16px);
+}
+.profFoot {
+  margin-top: 16px;
+}
+.profPanel.large {
+  overflow: auto;
+}
+.profPanel.large .profMetrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.profPanel.large .chart {
+  min-height: 220px;
+}
+@media (max-width: 970px) {
+  .profPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profPanel {
+    padding: 13px;
+  }
+}
+@media (max-width: 650px) {
+  .profPanel.large .profMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width:410px) {
+  .profPanel button,
+  .profPanel select {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .profHead .profName {
+    font-size: 18px;
+  }
+  .profTools h2 {
+    font-size: 14px;
+  }
+  .profHead,
+  .profTools,
+  .profMeta {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .profMetrics code {
+    font-size: 15px;
+  }
+  .profMetrics small {
+    font-size: 11px;
+  }
+}

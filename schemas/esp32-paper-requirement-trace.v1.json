@@ -1,0 +1,471 @@
+{
+  "schema_id": "esp32-paper-requirement-trace.v1",
+  "schema_version": 1,
+  "requirements": [
+    {
+      "id": "REQ-FIVE-DEVICE-ESPIDF",
+      "title": "All five supported ESP32 devices use the single minimal ESP-IDF firmware profile",
+      "scope": "firmware",
+      "evidence_paths": [
+        "projects.manifest.projects[name=esp32_paper].supported_devices",
+        "workload_report.firmware_contract",
+        "workload_report.firmware_contract.zero_overhead_abi",
+        "workload_report.firmware_contract.zero_overhead_abi.checked_files",
+        "workload_report.firmware_contract.lean_sdkconfig",
+        "workload_report.firmware_contract.lean_sdkconfig.files",
+        "summary.schema_validation.lean_sdkconfig_status",
+        "summary.schema_validation.lean_sdkconfig_file_count",
+        "summary.schema_validation.lean_sdkconfig_ok_file_count",
+        "summary.schema_validation.lean_sdkconfig_error_count",
+        "summary.evidence_matrix.lean_sdkconfig_status",
+        "summary.evidence_matrix.lean_sdkconfig_file_count",
+        "summary.evidence_matrix.lean_sdkconfig_ok_file_count",
+        "summary.evidence_matrix.lean_sdkconfig_error_count",
+        "summary.schema_validation.zero_overhead_abi_status",
+        "summary.schema_validation.zero_overhead_abi_checked_file_count",
+        "summary.schema_validation.zero_overhead_abi_hot_path_file_count",
+        "summary.schema_validation.zero_overhead_abi_forbidden_pattern_count",
+        "summary.evidence_matrix.zero_overhead_abi_status",
+        "summary.evidence_matrix.zero_overhead_abi_checked_file_count",
+        "summary.evidence_matrix.zero_overhead_abi_hot_path_file_count",
+        "summary.evidence_matrix.zero_overhead_abi_forbidden_pattern_count",
+        "workload_report.device_profiles",
+        "summary.schema_validation.device_profile_status"
+      ],
+      "verification_steps": [
+        {
+          "name": "device profile contract",
+          "command": "./venv/bin/python -m unittest tests.test_jobs_schema.JobSchemaTests.test_device_profiles_schema_is_hash_addressed_and_validates_five_espidf_devices",
+          "cache_key": "device_profiles.manifest_sha256",
+          "wall_clock_policy": "fast schema validation before any build",
+          "proves": ["exact five-device set", "unique serial/dashboard mappings", "single espidf_minimal profile", "C2 uses bench-proven 921600 runner baud and 115200 flash baud"]
+        },
+        {
+          "name": "active firmware stack contract",
+          "command": "./venv/bin/python -m unittest tests.test_project_preflight.ProjectPreflightTests.test_espidf_only_firmware_contract_accepts_active_project",
+          "cache_key": "projects/esp32_paper/platformio.ini+src/core/main.cpp+src/core/experiment/model_runtime_internal.h+include/core/platform.h+include/core/transport/abi.h+include/core/experiment/command_dispatcher.h+include/core/experiment/model_api.h+include/core/protocol/abi.h+src/core/transport/port.h+src/core/experiment/command_dispatcher.cpp+src/core/transport_tx.cpp",
+          "wall_clock_policy": "fast source scan before serial, build, flash, or hardware work",
+          "proves": ["framework=espidf only", "exact five lean envs", "compile-time Arduino blockers", "portable platform ABI", "transport ABI mirror", "protocol wire ABI mirror", "zero-overhead command ABI", "zero-overhead summary audit", "frontend-visible zero-overhead audit", "lean generated sdkconfig audit", "no virtual dispatch in public ABI", "no dynamic allocation in command/transport hot paths"]
+        }
+      ],
+      "frontend_paths": ["experiment contract strip devices hash", "evidence matrix Devices chip", "evidence matrix Zero overhead chip"],
+      "publication_gates": ["serial_port_availability", "five_device_matrix"]
+    },
+    {
+      "id": "REQ-TRANSPORT-ABI",
+      "title": "Serial transport ABI is bounded, low-overhead, and hash-addressed",
+      "scope": "transport",
+      "evidence_paths": [
+        "schemas.esp32-paper-transport-abi.v1.json",
+        "workload_report.transport_abi",
+        "workload_report.transport_abi.runtime_bounds",
+        "job.result.workload_summary.transport_runtime_bounds",
+        "summary.evidence_matrix.transport_abi_status"
+      ],
+      "verification_steps": [
+        {
+          "name": "transport ABI constants and hot-path contract",
+          "command": "./venv/bin/python -m unittest tests.test_esp32_paper_protocol",
+          "cache_key": "transport_abi.manifest_sha256",
+          "wall_clock_policy": "run before firmware build; rebuild only when ABI or firmware inputs change",
+          "proves": ["frame overhead", "protocol stats size", "runtime bounds", "zero-copy encode plan", "rust sidecar constant parity"]
+        }
+      ],
+      "frontend_paths": ["experiment contract strip abi hash", "experiment contract strip txlock/rxcap", "comparison matrix UART util column"],
+      "publication_gates": ["transport_integrity"]
+    },
+    {
+      "id": "REQ-TRANSPORT-PERFORMANCE",
+      "title": "Transport performance is measured against theoretical UART limits",
+      "scope": "transport",
+      "evidence_paths": [
+        "summary.transport_performance_evidence",
+        "summary.metrics[].transport_health.effective_uart_bps",
+        "summary.metrics[].transport_health.uart_utilization",
+        "summary.metrics[].transport_health.uart_gap_ratio",
+        "summary.metrics[].transport_health.uart_gap_bps",
+        "summary.metrics[].transport_health.protocol_payload_efficiency",
+        "summary.metrics[].transport_health.effective_payload_bps",
+        "summary.metrics[].transport_health.theoretical_payload_bps",
+        "summary.metrics[].transport_health.payload_bps_gap_ratio",
+        "summary.metrics[].transport_health.payload_bps_gap",
+        "summary.metrics[].transport_health.host_tx_bytes",
+        "summary.metrics[].transport_health.bytes_per_sample",
+        "summary.metrics[].transport_health.protocol_payload_bytes",
+        "summary.metrics[].transport_health.protocol_overhead_bytes",
+        "summary.metrics[].transport_health.protocol_overhead_bytes_per_frame",
+        "summary.metrics[].transport_health.host_write_elapsed_s",
+        "summary.metrics[].transport_health.host_write_calls",
+        "summary.metrics[].transport_health.host_write_latency_ms",
+        "summary.metrics[].transport_health.host_read_latency_ms",
+        "summary.metrics[].transport_health.ack_latency_ms",
+        "summary.metrics[].transport_health.done_latency_ms",
+        "summary.metrics[].transport_health.sync_silence_retries",
+        "summary.metrics[].transport_health.sync_silence_resend_interval_ms",
+        "summary.metrics[].transport_health.sync_incomplete_retries",
+        "summary.metrics[].transport_health.sync_timeout_count",
+        "summary.metrics[].transport_health.sync_incomplete_backoff_ms",
+        "summary.metrics[].transport_health.transport_service_frame_budget",
+        "summary.metrics[].transport_health.zero_copy_hot_path_count",
+        "summary.metrics[].transport_health.bounded_copy_path_count",
+        "summary.metrics[].transport_health.bounded_copy_max_payload_bytes",
+        "summary.metrics[].transport_health.max_tx_writes_per_frame",
+        "summary.metrics[].transport_health.coalesced_payload_max_bytes",
+        "summary.metrics[].transport_health.serial_adapter_benchmark",
+        "summary.transport_performance_evidence.serial_adapter_benchmark",
+        "summary.metrics[].transport_health.uart_fault_metrics",
+        "summary.evidence_matrix.cells[].serial"
+      ],
+      "verification_steps": [
+        {
+          "name": "transport evidence aggregation",
+          "command": "./venv/bin/python -m unittest tests.test_project_workload_matrix.MatrixCompletenessTests.test_transport_performance_evidence_tracks_theoretical_uart_gap",
+          "cache_key": "workload_report.schema.sha256+transport_abi.manifest_sha256",
+          "wall_clock_policy": "host-only aggregation; no flash needed",
+          "proves": ["effective UART bps", "theoretical UART bps", "payload efficiency", "effective payload bps", "theoretical payload bps", "payload gap ratio", "payload gap bps", "host tx bytes", "bytes per sample", "protocol payload bytes", "protocol overhead bytes", "ABI overhead per frame", "host write overhead", "host write calls", "host write latency", "host read latency", "ACK latency", "DONE latency", "sync silence retries", "sync silence resend interval", "sync incomplete retries", "sync timeout count", "sync incomplete backoff", "transport service frame budget", "zero-copy hot path count", "bounded-copy path count", "bounded-copy max payload", "max tx writes per frame", "coalesced payload max", "serial adapter buffer sweep", "serial adapter timeout sweep", "serial adapter drain policy", "utilization", "gap ratio"]
+        }
+      ],
+      "frontend_paths": ["comparison matrix UART kbps", "comparison matrix UART util", "comparison matrix Payload eff", "comparison matrix Host write", "comparison matrix Host read", "comparison matrix ACK", "comparison matrix DONE"],
+      "publication_gates": ["serial_link_certification", "transport_performance_evidence", "serial_adapter_benchmark"]
+    },
+    {
+      "id": "REQ-METRIC-PROVENANCE",
+      "title": "Every publication metric has unit, source, aggregation, and reproducibility path",
+      "scope": "metrics",
+      "evidence_paths": [
+        "schemas.esp32-paper-metric-catalog.v1.json",
+        "workload_report.metric_catalog",
+        "summary.metrics[].accuracy_final_test",
+        "summary.metrics[].precision",
+        "summary.metrics[].recall",
+        "summary.metrics[].f1_score",
+        "summary.metrics[].confusion_matrix",
+        "summary.metrics[].false_positive_rate",
+        "summary.metrics[].false_negative_rate",
+        "summary.evaluation_audit.verdict.statistical_rigor_methods",
+        "summary.evaluation_audit.verdict.dataset_split_hashes",
+        "summary.evidence_matrix.metric_catalog_status"
+      ],
+      "verification_steps": [
+        {
+          "name": "metric catalog contract",
+          "command": "./venv/bin/python -m unittest tests.test_jobs_schema.JobSchemaTests.test_metric_catalog_is_hash_addressed_and_validates_metric_provenance",
+          "cache_key": "metric_catalog.manifest_sha256",
+          "wall_clock_policy": "fast schema validation before run submission",
+          "proves": ["metric units", "metric sources", "aggregation rules", "reproducibility paths"]
+        }
+      ],
+      "frontend_paths": ["experiment contract strip metrics hash", "evidence matrix Metrics chip"],
+      "publication_gates": ["schema_validation", "statistical_rigor_methods", "precision_recall_f1", "confusion_matrix_fpr_fnr", "dataset_split_hashes", "evidence_matrix", "statistical_rigor_policy"]
+    },
+    {
+      "id": "REQ-RAW-ONCHIP",
+      "title": "Raw on-device pipeline is explicitly represented and auditable",
+      "scope": "runtime",
+      "evidence_paths": [
+        "request.data_pipeline",
+        "experiment_design.data_pipeline",
+        "summary.evaluation_audit.verdict.raw_onchip",
+        "summary.metrics[].device_preprocess",
+        "summary.metrics[].onchip_attestation",
+        "summary.metrics[].onchip_attestation.raw_wire_frame_type",
+        "summary.metrics[].onchip_attestation.raw_wire_payload_layout",
+        "summary.evidence_matrix.cells[].onchip_attestation",
+        "schemas.esp32-paper-workload-report.v1.$defs.rawOnchipAttestation"
+      ],
+      "verification_steps": [
+        {
+          "name": "raw on-chip job schema selection",
+          "command": "./venv/bin/python -m unittest tests.test_jobs_schema.JobSchemaTests.test_job_record_carries_minimal_workload_schema_summary",
+          "cache_key": "experiment_definition.schema+workload.request",
+          "wall_clock_policy": "fast job-envelope check; hardware proof deferred to smoke/matrix run",
+          "proves": ["raw transport selection", "online preprocessing mode persistence", "requested repetition persistence"]
+        },
+        {
+          "name": "raw on-chip attestation schema and audit",
+          "command": "./venv/bin/python -m unittest tests.test_jobs_schema.JobSchemaTests.test_workload_json_schema_rejects_invalid_raw_onchip_attestation tests.test_project_workload_matrix.MatrixCompletenessTests.test_raw_onchip_attestation_is_row_level_and_drives_audit tests.test_frontend_experiment_contract.FrontendExperimentContractTests.test_frontend_preserves_raw_onchip_attestation_for_matrix_display",
+          "cache_key": "workload_report.schema.sha256+project_workloads.raw_onchip_attestation_context+frontend.experiment.matrixDisplayRows",
+          "wall_clock_policy": "host-only validation before flash; hardware proof still requires raw on-chip smoke/matrix execution",
+          "proves": ["schema-backed raw on-chip attestation", "raw frame proof", "raw f32 little-endian payload proof", "firmware input-real proof", "firmware preprocessing proof", "frontend-visible raw on-chip proof"]
+        }
+      ],
+      "frontend_paths": ["pipeline selector", "comparison matrix Pipeline and Preproc columns"],
+      "publication_gates": ["raw_onchip_preproc_certification"]
+    },
+    {
+      "id": "REQ-RUNTIME-PHASES",
+      "title": "Experiment runtime phases are explicit, bounded, and observable",
+      "scope": "runtime",
+      "evidence_paths": [
+        "projects/esp32_paper/src/core/experiment/run_state.cpp",
+        "projects/esp32_paper/src/core/experiment/run_phase_entry.h",
+        "projects/esp32_paper/src/core/experiment/run_control.cpp",
+        "summary.runtime_phase_evidence",
+        "summary.runtime_phase_evidence.train_duration_rows",
+        "summary.runtime_phase_evidence.test_duration_rows",
+        "summary.runtime_phase_evidence.train_cycle_rows+summary.runtime_phase_evidence.test_cycle_rows",
+        "summary.runtime_phase_evidence.done_timing_rows",
+        "summary.evidence_matrix.runtime_status",
+        "summary.metrics[].train_duration_s",
+        "summary.metrics[].test_duration_s",
+        "summary.metrics[].train_cycles_per_sample",
+        "summary.metrics[].test_cycles_per_sample",
+        "summary.metrics[].test_latency_ms",
+        "summary.metrics[].latency_tail_source",
+        "summary.metrics[].transport_health.ack_latency_ms",
+        "summary.metrics[].transport_health.done_latency_ms",
+        "summary.power_evidence.bench_train_phase_rows",
+        "summary.power_evidence.bench_infer_phase_rows"
+      ],
+      "verification_steps": [
+        {
+          "name": "runtime phase state-machine source contract",
+          "command": "./venv/bin/python -m unittest tests.test_esp32_paper_protocol.Esp32PaperProtocolTests.test_runtime_phase_state_machine_is_bounded_and_observable",
+          "cache_key": "projects/esp32_paper/src/core/experiment/run_state.cpp+run_phase_entry.h+run_control.cpp",
+          "wall_clock_policy": "source-only phase contract check before firmware build; hardware phase timing is gathered during smoke/matrix runs",
+          "proves": ["bounded transition drain", "explicit train phase", "explicit test phase", "phase duration evidence", "cycle-per-sample evidence", "ready/final telemetry", "deferred and rejected transitions", "runtime phase summary evidence", "matrix runtime phase status"]
+        }
+      ],
+      "frontend_paths": ["live terminal phase output", "bench power phase table", "comparison matrix train/infer timing columns"],
+      "publication_gates": ["repeated_run_stddev_ci95", "train_test_throughput_latency", "latency_tail_jitter", "repetition_policy"]
+    },
+    {
+      "id": "REQ-MODEL-RUNTIME",
+      "title": "Model runtime uses a generic zero-overhead interface for current and future models",
+      "scope": "model",
+      "evidence_paths": [
+        "projects/esp32_paper/include/core/experiment/model_api.h",
+        "projects/esp32_paper/include/core/experiment/sample_processor.h",
+        "projects/esp32_paper/src/core/experiment/model_runtime_models.cpp",
+        "workload_report.firmware_contract.model_runtime_contract",
+        "summary.evidence_matrix.model_runtime_contract_status",
+        "summary.evidence_matrix.model_runtime_c_model_abi",
+        "summary.evidence_matrix.model_runtime_explicit_runtime_context",
+        "summary.evidence_matrix.model_runtime_static_arena_admission",
+        "summary.evidence_matrix.model_runtime_generic_model_config_extension_contract",
+        "summary.evidence_matrix.model_runtime_raw_batch_zero_copy_contract",
+        "summary.evidence_matrix.model_runtime_hot_path_no_heap_contract",
+        "summary.metrics[].model_memory_bytes",
+        "summary.metrics[].train_throughput_samples_s",
+        "summary.metrics[].test_latency_ms",
+        "summary.metrics[].memory.model_memory_bytes",
+        "summary.metrics[].timing.train_throughput_samples_s",
+        "summary.metrics[].timing.test_latency_ms"
+      ],
+      "verification_steps": [
+        {
+          "name": "model runtime ABI source contract",
+          "command": "./venv/bin/python -m unittest tests.test_esp32_paper_protocol.Esp32PaperProtocolTests.test_model_runtime_api_is_generic_zero_overhead_contract",
+          "cache_key": "projects/esp32_paper/include/core/experiment/model_api.h+projects/esp32_paper/src/core/experiment/model_runtime_models.cpp",
+          "wall_clock_policy": "source-only ABI check before firmware build; rerun only when model runtime headers or registry change",
+          "proves": ["generic model ops table", "pointer-and-length input views", "packed and feature paths", "model IDs aligned with transport ABI", "schema-backed model runtime contract", "frontend-visible model runtime status and ABI checklist"]
+        }
+      ],
+      "frontend_paths": ["comparison matrix Model column", "comparison matrix Memory KB column", "comparison matrix Train/Test timing columns"],
+      "publication_gates": []
+    },
+    {
+      "id": "REQ-POWER-ENERGY",
+      "title": "Power and energy evidence is phase-aligned and statistically visible",
+      "scope": "power",
+      "evidence_paths": [
+        "bench_power_summary",
+        "bench_power_summary[].phase=train",
+        "bench_power_summary[].phase=infer",
+        "summary.power_evidence",
+        "summary.evidence_matrix.cells[].power"
+      ],
+      "verification_steps": [
+        {
+          "name": "bench power dispersion aggregation",
+          "command": "./venv/bin/python -m unittest tests.test_project_workload_matrix.MatrixCompletenessTests.test_bench_power_dispersion_updates_power_evidence_matrix",
+          "cache_key": "bench_power_summary.sha256+workload_report.schema.sha256",
+          "wall_clock_policy": "host-only aggregation after power capture; no rebuild needed",
+          "proves": ["train energy", "inference energy", "dispersion rows", "frontend matrix power cells"]
+        }
+      ],
+      "frontend_paths": ["bench power phase table", "comparison matrix train/infer energy columns"],
+      "publication_gates": ["bench_energy_per_train_infer_sample"]
+    },
+    {
+      "id": "REQ-RESOURCE-EFFICIENCY",
+      "title": "RAM, stack, heap, and firmware artifact size are benchmarked contracts",
+      "scope": "metrics",
+      "evidence_paths": [
+        "projects/esp32_paper/include/core/platform.h",
+        "projects/esp32_paper/src/core/platform_espidf_time.cpp",
+        "summary.resource_efficiency_evidence",
+        "summary.metrics[].model_memory_bytes",
+        "summary.metrics[].free_heap_bytes",
+        "summary.metrics[].stack_high_water_bytes",
+        "summary.metrics[].memory.malloc_calls_during_training",
+        "summary.metrics[].memory.malloc_calls_during_testing",
+        "summary.metrics[].memory.no_heap_after_init",
+        "summary.metrics[].environment.cpu_frequency_mhz",
+        "summary.metrics[].environment.cpu_frequency_gap_mhz",
+        "summary.metrics[].train_cycles_per_sample",
+        "summary.metrics[].test_cycles_per_sample",
+        "summary.resource_efficiency_evidence.no_heap_after_init_rows",
+        "summary.resource_efficiency_evidence.malloc_calls_during_training",
+        "summary.resource_efficiency_evidence.malloc_calls_during_testing",
+        "summary.resource_efficiency_evidence.firmware_artifacts[]",
+        "summary.resource_efficiency_evidence.firmware_artifacts[].flash_utilization",
+        "summary.evidence_matrix.cells[].resource.no_heap_after_init",
+        "summary.evidence_matrix.cells[].resource.resource_contract"
+      ],
+      "verification_steps": [
+        {
+          "name": "resource evidence completeness",
+          "command": "./venv/bin/python -m unittest tests.test_project_workload_matrix.MatrixCompletenessTests.test_resource_efficiency_evidence_requires_memory_stack_and_firmware_size_hash",
+          "cache_key": "firmware_binary_sha256+result_artifact_sha256",
+          "wall_clock_policy": "reuse firmware artifact hashes and parsed metrics where unchanged",
+          "proves": ["runtime memory rows", "heap rows", "stack rows", "portable cycle counter ABI", "train cycles per sample", "inference cycles per sample", "cpu frequency context", "cpu frequency gap", "MEMPROF v2 phase allocation counters", "zero train/test heap allocations after init", "per-cell resource contract blockers", "firmware size/hash evidence", "firmware flash utilization gap"]
+        }
+      ],
+      "frontend_paths": ["evidence matrix Resource chip", "comparison matrix Memory KB column", "comparison matrix Clock column"],
+      "publication_gates": ["memory_footprint_heap_fragmentation", "thermal_voltage_clock_context"]
+    },
+    {
+      "id": "REQ-CROSS-JOB-COMPARISON-EVIDENCE",
+      "title": "Host-preprocessed vs raw on-chip comparison evidence is schema-valid, immutable, and frontend-auditable",
+      "scope": "frontend",
+      "evidence_paths": [
+        "schemas.esp32-paper-cross-job-pipeline-comparisons.v1.schema.json",
+        "schemas.esp32-paper-pipeline-comparison-artifact-index.v1.schema.json",
+        "api./api/experiments/pipeline-comparisons",
+        "api./api/experiments/artifacts/{name}/download",
+        "api./api/experiments/artifacts/download?name={path}",
+        "data/jobs/latest_pipeline_comparisons.json",
+        "data/jobs/pipeline_comparisons.<sha256>.json",
+        "data/jobs/pipeline_comparisons.index.json",
+        "pipeline_comparison_report.schema.sha256",
+        "pipeline_comparison_report.artifact.sha256",
+        "pipeline_comparison_report.artifact.immutable_file",
+        "pipeline_comparison_report.artifact.index_file",
+        "pipeline_comparison_artifact_index.latest_sha256",
+        "pipeline_comparison_artifact_index.entries[].sha256",
+        "summary.evidence_bundle_index",
+        "summary.evidence_bundle_index.content_address",
+        "summary.evidence_bundle_index.entries[].row_key",
+        "summary.evidence_bundle_index.entries[].result_json.sha256",
+        "summary.evidence_bundle_index.entries[].firmware_artifact.sha256",
+        "pipeline_comparison_report.selection_policy.dedupe",
+        "pipeline_comparison_report.comparisons[].deltas.accuracy",
+        "pipeline_comparison_report.comparisons[].deltas.train_sps_ratio",
+        "pipeline_comparison_report.comparisons[].deltas.test_latency_ratio",
+        "pipeline_comparison_report.comparisons[].deltas.train_energy_uj_per_sample",
+        "pipeline_comparison_report.comparisons[].deltas.infer_energy_uj_per_sample",
+        "pipeline_comparison_report.comparisons[].deltas.bytes_per_sample_ratio",
+        "pipeline_comparison_report.comparisons[].deltas.uart_utilization_ratio",
+        "frontend.experiment.renderPipelineComparisonProvenance",
+        "frontend.experiment.Artifact JSON link"
+      ],
+      "verification_steps": [
+        {
+          "name": "cross-job comparison schema and immutable artifact contract",
+          "command": "./venv/bin/python -m unittest tests.test_experiment_schema_api tests.test_jobs_schema tests.test_frontend_experiment_contract",
+          "cache_key": "pipeline_comparison.schema.sha256+latest_host_report.sha256+latest_raw_report.sha256",
+          "wall_clock_policy": "host-only validation; reuse latest publication-ready workload reports and write only changed content-addressed artifacts",
+          "proves": [
+            "schema-valid cross-job comparison payload",
+            "host/raw publication-ready pairing",
+            "content-addressed immutable artifact",
+            "schema-valid immutable artifact index",
+            "latest pointer recovery after crash",
+            "safe artifact download route",
+            "frontend-visible comparison provenance",
+            "five-device comparison matrix",
+            "row-bound evidence bundle",
+            "content-addressed workload evidence bundle"
+          ]
+        }
+      ],
+      "frontend_paths": [
+        "Host stream vs raw on-chip comparison table",
+        "Comparison evidence panel",
+        "Artifact JSON link"
+      ],
+      "publication_gates": ["expected_matrix_complete", "publication_matrix_preset", "remaining_bench_proof"]
+    },
+    {
+      "id": "REQ-HARDWARE-FAULT-DRILLS",
+      "title": "Hardware and software fault drills are explicit, schema-valid, and recoverable",
+      "scope": "runtime",
+      "evidence_paths": [
+        "request.fault_drills",
+        "experiment_design.factors.fault_drills",
+        "workload_report.fault_drills",
+        "workload_report.fault_drills.results[]",
+        "workload_report.fault_drills.results[].evidence",
+        "workload_report.fault_drills.results[].evidence.procedure",
+        "workload_report.fault_drills.results[].evidence.operator_evidence",
+        "workload_report.fault_drills.results[].evidence.saturation_evidence",
+        "workload_report.fault_drills.results[].evidence.saturation_evidence_artifact",
+        "workload_report.fault_drills.results[].evidence.saturation_attempt",
+        "workload_report.fault_drills.results[].evidence.saturation_attempt_artifact",
+        "api./api/experiments/artifacts/download?name={path}",
+        "workload_report.execution_ledger.cells[phase=fault_drill]",
+        "workload_report.execution_ledger.cells[phase=fault_drill].artifact_proof",
+        "schemas.esp32-paper-workload-report.v1.$defs.faultDrillPlan",
+        "schemas.esp32-paper-workload-report.v1.$defs.faultDrillResult",
+        "schemas.esp32-paper-workload-report.v1.$defs.queueSaturationAttempt",
+        "schemas.esp32-paper-workload-report.v1.$defs.physicalFaultDrillEvidence",
+        "schemas.esp32-paper-workload-report.v1.$defs.physicalFaultDrillProcedure",
+        "schemas.esp32-paper-workload-report.v1.$defs.physicalFaultDrillOperatorEvidence",
+        "schemas.esp32-paper-execution-ledger.v1.properties.cells.items.properties.phase"
+      ],
+      "verification_steps": [
+        {
+          "name": "fault drill schema and recovery contract",
+          "command": "./venv/bin/python -m unittest tests.test_jobs_schema.JobSchemaTests.test_execution_ledger_accepts_fault_drill_cells_with_physical_artifact_proof tests.test_jobs_schema.JobSchemaTests.test_workload_schema_validates_physical_fault_drill_evidence_contract tests.test_fault_drill_evidence_cli tests.test_project_workload_matrix.MatrixCompletenessTests.test_physical_fault_drills_emit_procedure_and_block_until_operator_evidence tests.test_project_workload_matrix.MatrixCompletenessTests.test_physical_fault_drill_passes_with_operator_evidence tests.test_project_workload_matrix.MatrixCompletenessTests.test_queue_overflow_fault_drill_passes_bench_run_with_saturation_evidence tests.test_project_workload_matrix.MatrixCompletenessTests.test_queue_overflow_fault_drill_blocks_bench_run_without_saturation_evidence",
+          "cache_key": "workload_report.schema.sha256+execution_ledger.schema.sha256+record_fault_drill_evidence.py.sha256+record_queue_saturation_evidence.py.sha256+run_queue_saturation_drill.py.sha256+fault_drill.operator_evidence_sha256+queue_saturation_evidence_sha256+queue_saturation_attempt_sha256",
+          "wall_clock_policy": "host-only schema/procedure validation first; physical USB disconnect and power-cycle drills require bench operator or actuator evidence",
+          "proves": [
+            "fault_drill ledger phase",
+            "schema-backed fault drill plan",
+            "schema-backed fault drill result",
+            "physical drill procedure artifact",
+            "operator evidence artifact",
+            "operator evidence helper validation",
+            "queue saturation result-artifact helper validation",
+            "queue saturation evidence validation",
+            "queue saturation runner attempt artifact",
+            "blocked queue saturation attempt recovery evidence",
+            "blocked missing operator evidence",
+            "certified operator evidence path",
+            "recoverable fault drill cell proof"
+          ]
+        }
+      ],
+      "frontend_paths": ["publication blockers", "recovery workbench fault_drill cells", "workload report JSON fault_drills"],
+      "publication_gates": ["hardware_fault_drill_evidence"]
+    },
+    {
+      "id": "REQ-CRASH-RECOVERY",
+      "title": "Experiment jobs persist enough evidence to recover after interruption",
+      "scope": "recovery",
+      "evidence_paths": [
+        "job.result.partial_workload_report",
+        "workload_report.verification_cache",
+        "workload_report.verification_cache.schema_record.sha256",
+        "workload_report.verification_cache.devices[].build_skipped",
+        "workload_report.verification_cache.devices[].build_skip_reason",
+        "job.result.workload_summary.verification_cache_schema_sha256",
+        "frontend.experiment.renderBuildCacheSummary.cacheSchemaHash",
+        "frontend.experiment.renderBuildCacheSummary.skipped",
+        "job.recovery"
+      ],
+      "verification_steps": [
+        {
+          "name": "partial workload recovery",
+          "command": "./venv/bin/python -m unittest tests.test_jobs_schema.JobSchemaTests.test_partial_workload_snapshot_summary_and_recovery_are_persisted",
+          "cache_key": "job_id+workload_report.schema.sha256+verification_cache.schema.sha256",
+          "wall_clock_policy": "persist partial reports during run; recover without rerunning completed parsing",
+          "proves": ["partial report artifact", "recovery marker", "verification cache status", "schema-hash-addressed verification cache", "safe build-skip evidence", "frontend-visible build-skip count", "frontend-visible verification cache schema hash"]
+        }
+      ],
+      "frontend_paths": ["jobs list", "hydrated workload report view"],
+      "publication_gates": ["all_runs_successful", "per_run_seed_split_lineage", "execution_ledger", "run_lineage_policy"]
+    }
+  ]
+}

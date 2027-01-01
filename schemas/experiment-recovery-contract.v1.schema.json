@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment-recovery-contract.v1",
+  "title": "Experiment recovery contract",
+  "type": "object",
+  "required": [
+    "status",
+    "schema",
+    "resume_supported",
+    "resume_policy",
+    "atomic_artifact_write",
+    "artifact_root_confined",
+    "artifact_file",
+    "artifact_size_bytes",
+    "artifact_sha256",
+    "schema_validation_status",
+    "verification_cache_status",
+    "verification_cache_schema_id",
+    "verification_cache_schema_sha256",
+    "blocking_fields"
+  ],
+  "properties": {
+    "status": { "enum": ["ok", "partial", "missing", "failed"] },
+    "schema": { "const": "experiment-recovery-contract.v1" },
+    "resume_supported": { "type": "boolean" },
+    "resume_policy": { "type": "string", "minLength": 1 },
+    "atomic_artifact_write": { "type": "boolean" },
+    "artifact_root_confined": { "type": "boolean" },
+    "artifact_file": {
+      "type": ["string", "null"],
+      "pattern": "^job_[A-Za-z0-9_-]+\\.workload_report\\.json$"
+    },
+    "artifact_size_bytes": { "type": ["integer", "null"], "minimum": 0 },
+    "artifact_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+    "schema_validation_status": { "enum": ["ok", "failed", "partial", "missing", null] },
+    "verification_cache_status": { "enum": ["reused", "build_required", "partial", "missing", null] },
+    "verification_cache_schema_id": { "enum": ["esp32-paper-verification-cache.v1", null] },
+    "verification_cache_schema_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "execution_ledger_status": {
+      "enum": ["ok", "partial", "failed", "pending", "running", "stopped", "missing", null]
+    },
+    "execution_ledger_plan_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "execution_ledger_artifact_path": {
+      "type": ["string", "null"]
+    },
+    "execution_ledger_artifact_exists": {
+      "type": ["boolean", "null"]
+    },
+    "execution_ledger_artifact_size_bytes": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "execution_ledger_artifact_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "recovery_projection": {
+      "type": "object",
+      "required": [
+        "schema",
+        "status",
+        "cell_count",
+        "reusable_count",
+        "remaining_count",
+        "failed_count",
+        "blocked_count",
+        "reusable_cells",
+        "remaining_cells",
+        "failed_cells",
+        "blocked_cells",
+        "resume_supported"
+      ],
+      "properties": {
+        "schema": { "const": "esp32-paper-ledger-recovery-projection.v1" },
+        "status": { "enum": ["ok", "partial", "missing", "failed"] },
+        "ledger_status": {
+          "enum": ["ok", "partial", "failed", "pending", "running", "stopped", "missing", null]
+        },
+        "plan_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "cell_count": { "type": ["integer", "number"], "minimum": 0 },
+        "reusable_count": { "type": ["integer", "number"], "minimum": 0 },
+        "remaining_count": { "type": ["integer", "number"], "minimum": 0 },
+        "failed_count": { "type": ["integer", "number"], "minimum": 0 },
+        "blocked_count": { "type": ["integer", "number"], "minimum": 0 },
+        "resume_supported": { "type": "boolean" },
+        "resume_command": { "type": ["string", "null"] },
+        "resume_api": { "type": ["string", "null"] },
+        "reusable_cells": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "remaining_cells": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "failed_cells": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "blocked_cells": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "additionalProperties": true
+    },
+    "resume_payload": {
+      "type": ["object", "null"],
+      "required": [
+        "schema_id",
+        "schema_version",
+        "method",
+        "api",
+        "reuse_policy",
+        "reusable_cell_ids",
+        "remaining_cell_ids"
+      ],
+      "properties": {
+        "schema_id": { "const": "experiment-resume-request.v1" },
+        "schema_version": { "const": 1 },
+        "method": { "const": "POST" },
+        "api": { "type": "string", "pattern": "^/api/experiments/jobs/.+/resume$" },
+        "source_job_id": { "type": ["string", "null"] },
+        "reuse_policy": { "type": "string", "minLength": 1 },
+        "workload_report_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "execution_ledger_plan_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "execution_ledger_artifact_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "reusable_cell_ids": { "type": "array", "items": { "type": "string" } },
+        "remaining_cell_ids": { "type": "array", "items": { "type": "string" } },
+        "failed_cell_ids": { "type": "array", "items": { "type": "string" } },
+        "blocked_cell_ids": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "blocking_fields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "artifact_file",
+          "root_confined_artifact",
+          "artifact_sha256",
+          "verification_cache_schema_sha256",
+          "artifact_json"
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "ok" } }, "required": ["status"] },
+      "then": {
+        "properties": {
+          "blocking_fields": { "maxItems": 0 },
+          "atomic_artifact_write": { "const": true },
+          "artifact_root_confined": { "const": true }
+        }
+      }
+    }
+  ],
+  "additionalProperties": true
+}

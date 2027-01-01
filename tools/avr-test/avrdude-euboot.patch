@@ -1,0 +1,18 @@
+diff --git a/src/jtag3.c b/src/jtag3.c
+index 083c515..6596531 100644
+--- a/src/jtag3.c
++++ b/src/jtag3.c
+@@ -576,7 +576,12 @@ static int jtag3_edbg_prepare(const PROGRAMMER *pgm) {
+     pmsg_error("unable to read from serial port (%d)\n", rv);
+     return -1;
+   }
+-  if(status[0] != CMSISDAP_CMD_CONNECT || status[1] == 0)
++  // euboot 3.72.52 acknowledges DAP_CONNECT with EDBG_RSP_OK (0).
++  // It emulates a USB programmer without selecting a physical SWD port.
++  const int euboot = !strcmp(pgmid, "lab_euboot") && pgm->usbvid == 0x04d8
++    && lfirst(pgm->usbpid) && !lnext(lfirst(pgm->usbpid))
++    && *(int *) ldata(lfirst(pgm->usbpid)) == 0x0b12;
++  if(status[0] != CMSISDAP_CMD_CONNECT || (status[1] == 0 && !euboot))
+     pmsg_error("unexpected response 0x%02x, 0x%02x\n", status[0], status[1]);
+   pmsg_notice2("%s(): connection status 0x%02x\n", __func__, status[1]);
+ 

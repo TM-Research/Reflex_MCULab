@@ -1,0 +1,351 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "esp32-paper-cross-job-pipeline-comparisons.v1",
+  "title": "ESP32_Paper cross-job host/raw pipeline comparisons",
+  "type": "object",
+  "required": [
+    "schema_id",
+    "schema_version",
+    "schema",
+    "device_profiles",
+    "metric_catalog",
+    "requirement_trace",
+    "generated_at",
+    "status",
+    "comparison_count",
+    "reports",
+    "comparisons"
+  ],
+  "properties": {
+    "schema_id": { "const": "esp32-paper-cross-job-pipeline-comparisons.v1" },
+    "schema_version": { "const": 1 },
+    "schema": { "$ref": "#/$defs/schemaRecord" },
+    "device_profiles": { "$ref": "#/$defs/deviceProfilesRecord" },
+    "metric_catalog": { "$ref": "#/$defs/metricCatalogRecord" },
+    "requirement_trace": { "$ref": "#/$defs/requirementTraceRecord" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["ok", "missing"] },
+    "comparison_count": { "type": "integer", "minimum": 0 },
+    "selection_policy": {
+      "type": "object",
+      "required": ["source", "job_limit", "dedupe"],
+      "properties": {
+        "source": { "const": "latest_publication_ready_jobs" },
+        "job_limit": { "type": "integer", "minimum": 1 },
+        "dedupe": { "const": "latest_per_device_dataset_model_seed_samples_runs_lineage_mode" }
+      },
+      "additionalProperties": true
+    },
+    "artifact": {
+      "type": "object",
+      "required": [
+        "file",
+        "immutable_file",
+        "index_file",
+        "size_bytes",
+        "sha256",
+        "index_size_bytes",
+        "index_sha256",
+        "updated_at",
+        "content"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "const": "latest_pipeline_comparisons.json"
+        },
+        "immutable_file": {
+          "type": "string",
+          "pattern": "^pipeline_comparisons\\.[0-9a-f]{64}\\.json$"
+        },
+        "index_file": {
+          "type": "string",
+          "const": "pipeline_comparisons.index.json"
+        },
+        "size_bytes": { "type": "integer", "minimum": 1 },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "index_size_bytes": { "type": "integer", "minimum": 1 },
+        "index_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "content": {
+          "type": "string",
+          "const": "schema-valid payload without artifact metadata"
+        }
+      },
+      "additionalProperties": false
+    },
+    "reports": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/reportRef" }
+    },
+    "comparisons": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/pipelineComparison" }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/pairingDiagnostic" }
+    },
+    "mcu_transport_comparison_count": { "type": "integer", "minimum": 0 },
+    "mcu_transport_comparisons": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/mcuTransportComparison" }
+    },
+    "mcu_transport_diagnostics": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/pairingDiagnostic" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "nullableNumber": { "type": ["number", "null"] },
+    "nonNegativeNullableNumber": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "schemaRecord": {
+      "type": "object",
+      "required": ["id", "version", "path", "sha256"],
+      "properties": {
+        "id": { "const": "esp32-paper-cross-job-pipeline-comparisons.v1" },
+        "version": { "const": 1 },
+        "path": {
+          "type": "string",
+          "const": "schemas/esp32-paper-cross-job-pipeline-comparisons.v1.schema.json"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "deviceProfilesRecord": {
+      "type": "object",
+      "required": ["id", "version", "manifest_sha256", "schema_sha256"],
+      "properties": {
+        "id": { "const": "esp32-paper-device-profiles.v1" },
+        "version": { "const": 1 },
+        "manifest_path": {
+          "type": "string",
+          "const": "projects/manifest.json"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "schema_path": {
+          "type": "string",
+          "const": "schemas/esp32-paper-device-profiles.v1.schema.json"
+        },
+        "schema_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "metricCatalogRecord": {
+      "type": "object",
+      "required": ["id", "version", "manifest_sha256", "schema_sha256"],
+      "properties": {
+        "id": { "const": "esp32-paper-metric-catalog.v1" },
+        "version": { "const": 1 },
+        "manifest_path": {
+          "type": "string",
+          "const": "schemas/esp32-paper-metric-catalog.v1.json"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "schema_path": {
+          "type": "string",
+          "const": "schemas/esp32-paper-metric-catalog.v1.schema.json"
+        },
+        "schema_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "requirementTraceRecord": {
+      "type": "object",
+      "required": ["id", "version", "manifest_sha256", "schema_sha256"],
+      "properties": {
+        "id": { "const": "esp32-paper-requirement-trace.v1" },
+        "version": { "const": 1 },
+        "manifest_path": {
+          "type": "string",
+          "const": "schemas/esp32-paper-requirement-trace.v1.json"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "schema_path": {
+          "type": "string",
+          "const": "schemas/esp32-paper-requirement-trace.v1.schema.json"
+        },
+        "schema_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "reportRef": {
+      "type": "object",
+      "required": [
+        "job_id",
+        "status",
+        "publication_ready",
+        "rows",
+        "workload_report_file",
+        "workload_report_sha256",
+        "workload_report_size_bytes"
+      ],
+      "properties": {
+        "job_id": { "type": ["string", "null"] },
+        "name": { "type": ["string", "null"] },
+        "data_pipeline": {
+          "enum": ["host_preprocessed", "onchip_online_preproc", null]
+        },
+        "status": { "const": "ok" },
+        "publication_ready": { "const": "ok" },
+        "rows": { "type": "integer", "minimum": 1 },
+        "workload_report_file": {
+          "type": "string",
+          "pattern": "^job_[A-Za-z0-9_-]+\\.workload_report\\.json$"
+        },
+        "workload_report_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "workload_report_size_bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "comparisonDeltas": {
+      "type": "object",
+      "properties": {
+        "accuracy": { "$ref": "#/$defs/nullableNumber" },
+        "train_sps_ratio": { "$ref": "#/$defs/nonNegativeNullableNumber" },
+        "test_latency_ratio": { "$ref": "#/$defs/nonNegativeNullableNumber" },
+        "train_energy_uj_per_sample": { "$ref": "#/$defs/nullableNumber" },
+        "infer_energy_uj_per_sample": { "$ref": "#/$defs/nullableNumber" },
+        "bytes_per_sample_ratio": { "$ref": "#/$defs/nonNegativeNullableNumber" },
+        "uart_utilization_ratio": { "$ref": "#/$defs/nonNegativeNullableNumber" }
+      },
+      "additionalProperties": true
+    },
+    "pipelineComparison": {
+      "type": "object",
+      "required": ["device", "dataset", "model", "deltas", "verdict"],
+      "properties": {
+        "device": { "type": ["string", "null"] },
+        "dataset": { "type": ["string", "null"] },
+        "model": { "type": ["string", "null"] },
+        "runs": { "$ref": "#/$defs/nonNegativeNullableNumber" },
+        "host_file": { "type": ["string", "null"] },
+        "raw_file": { "type": ["string", "null"] },
+        "host_job_id": { "type": ["string", "null"] },
+        "raw_job_id": { "type": ["string", "null"] },
+        "host_encoding": { "type": ["string", "null"] },
+        "raw_encoding": { "type": ["string", "null"] },
+        "host_transport": { "type": ["string", "null"] },
+        "raw_transport": { "type": ["string", "null"] },
+        "deltas": { "$ref": "#/$defs/comparisonDeltas" },
+        "verdict": { "enum": ["paired"] }
+      },
+      "additionalProperties": true
+    },
+    "mcuTransportComparison": {
+      "type": "object",
+      "required": [
+        "device",
+        "dataset",
+        "model",
+        "data_pipeline",
+        "transport",
+        "deltas",
+        "verdict"
+      ],
+      "properties": {
+        "device": { "type": ["string", "null"] },
+        "dataset": { "type": ["string", "null"] },
+        "model": { "type": ["string", "null"] },
+        "data_pipeline": { "type": ["string", "null"] },
+        "transport": { "type": ["string", "null"] },
+        "encoding": { "type": ["string", "null"] },
+        "runs": { "$ref": "#/$defs/nonNegativeNullableNumber" },
+        "python_file": { "type": ["string", "null"] },
+        "rust_file": { "type": ["string", "null"] },
+        "python_job_id": { "type": ["string", "null"] },
+        "rust_job_id": { "type": ["string", "null"] },
+        "python_binary": { "type": ["string", "null"] },
+        "rust_binary": { "type": ["string", "null"] },
+        "pairing_key": { "type": "object" },
+        "python_pairing_lineage": { "type": "object" },
+        "rust_pairing_lineage": { "type": "object" },
+        "deltas": {
+          "type": "object",
+          "properties": {
+            "accuracy": { "$ref": "#/$defs/nullableNumber" },
+            "train_sps_ratio": { "$ref": "#/$defs/nonNegativeNullableNumber" },
+            "test_latency_ratio": { "$ref": "#/$defs/nonNegativeNullableNumber" },
+            "effective_uart_bps_ratio": { "$ref": "#/$defs/nonNegativeNullableNumber" },
+            "host_uart_utilization_ratio": { "$ref": "#/$defs/nonNegativeNullableNumber" },
+            "host_write_latency_ratio": { "$ref": "#/$defs/nonNegativeNullableNumber" },
+            "host_read_latency_ratio": { "$ref": "#/$defs/nonNegativeNullableNumber" },
+            "ack_latency_delta_ms": { "$ref": "#/$defs/nullableNumber" },
+            "done_latency_delta_ms": { "$ref": "#/$defs/nullableNumber" },
+            "contention_events_delta": { "$ref": "#/$defs/nullableNumber" },
+            "serial_fault_count_delta": { "$ref": "#/$defs/nullableNumber" },
+            "ack_timeout_delta": { "$ref": "#/$defs/nullableNumber" },
+            "sync_timeout_delta": { "$ref": "#/$defs/nullableNumber" },
+            "write_timeout_delta": { "$ref": "#/$defs/nullableNumber" },
+            "backoff_delta": { "$ref": "#/$defs/nullableNumber" },
+            "train_energy_uj_per_sample": { "$ref": "#/$defs/nullableNumber" }
+          },
+          "additionalProperties": true
+        },
+        "verdict": { "enum": ["paired"] }
+      },
+      "additionalProperties": true
+    },
+    "pairingDiagnostic": {
+      "type": "object",
+      "required": ["kind", "status", "pairing_key", "blocking_reasons"],
+      "properties": {
+        "kind": { "enum": ["host_raw_pairing", "python_rust_pairing"] },
+        "status": { "const": "blocked" },
+        "pairing_key": { "type": "object" },
+        "host_rows": { "type": "integer", "minimum": 0 },
+        "raw_rows": { "type": "integer", "minimum": 0 },
+        "python_rows": { "type": "integer", "minimum": 0 },
+        "rust_rows": { "type": "integer", "minimum": 0 },
+        "blocking_reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "files": {
+          "type": "array",
+          "items": { "type": ["string", "null"] }
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

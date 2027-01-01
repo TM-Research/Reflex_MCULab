@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "esp32-paper-transport-abi.v1",
+  "title": "ESP32_Paper transport ABI manifest",
+  "type": "object",
+  "required": [
+    "schema_id",
+    "schema_version",
+    "project",
+    "protocol",
+    "frame_types",
+    "commands",
+    "preprocessors",
+    "models",
+    "payloads",
+    "optimization_contract",
+    "runtime_bounds",
+    "verification_strategy"
+  ],
+  "properties": {
+    "schema_id": { "const": "esp32-paper-transport-abi.v1" },
+    "schema_version": { "const": 1 },
+    "project": { "const": "esp32_paper" },
+    "protocol": {
+      "type": "object",
+      "required": ["major", "minor", "stats_version", "magic", "header_size", "checksum_size", "checksum_flag"],
+      "properties": {
+        "major": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "minor": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "stats_version": { "type": "integer", "minimum": 1 },
+        "magic": { "const": 42330 },
+        "header_size": { "const": 10 },
+        "checksum_size": { "const": 2 },
+        "checksum_flag": { "const": 1 }
+      },
+      "additionalProperties": false
+    },
+    "frame_types": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 255 }
+    },
+    "commands": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 255 }
+    },
+    "preprocessors": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 65535 }
+    },
+    "models": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 255 }
+    },
+    "payloads": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["size"],
+        "properties": {
+          "size": { "type": "integer", "minimum": 0 },
+          "offsets": {
+            "type": "object",
+            "additionalProperties": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "optimization_contract": {
+      "type": "object",
+      "required": [
+        "wire_encoding",
+        "checksum",
+        "checksummed_frame_overhead_bytes",
+        "unchecked_frame_overhead_bytes",
+        "max_tx_writes_per_frame",
+        "coalesced_payload_max_bytes",
+        "coalesced_threshold_reason",
+        "zero_copy_hot_path",
+        "bounded_copy_paths",
+        "throughput_formula",
+        "hot_path_constraints"
+      ],
+      "properties": {
+        "wire_encoding": { "const": "little_endian_binary" },
+        "checksum": { "const": "fletcher16_optional_per_frame" },
+        "checksummed_frame_overhead_bytes": { "const": 12 },
+        "unchecked_frame_overhead_bytes": { "const": 10 },
+        "max_tx_writes_per_frame": { "const": 3 },
+        "coalesced_payload_max_bytes": { "type": "integer", "minimum": 0 },
+        "coalesced_threshold_reason": { "type": "string", "minLength": 20 },
+        "zero_copy_hot_path": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "bounded_copy_paths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path", "max_payload_bytes", "reason"],
+            "properties": {
+              "path": { "type": "string", "minLength": 1 },
+              "max_payload_bytes": { "type": "integer", "minimum": 0 },
+              "reason": { "type": "string", "minLength": 20 }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "throughput_formula": {
+          "type": "object",
+          "required": ["uart_bits_per_byte", "payload_efficiency", "theoretical_payload_bps"],
+          "properties": {
+            "uart_bits_per_byte": { "const": 10 },
+            "payload_efficiency": { "type": "string", "minLength": 1 },
+            "theoretical_payload_bps": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
+        "hot_path_constraints": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "runtime_bounds": {
+      "type": "object",
+      "required": [
+        "tx_lock_timeout_ms",
+        "decoder_max_payload_len",
+        "decoder_default_capacity_bytes",
+        "decoder_initial_capacity_cap_bytes",
+        "transport_service_frame_budget",
+        "sync_drain_timeout_ms",
+        "sync_silence_resend_interval_ms",
+        "sync_incomplete_backoff_ms"
+      ],
+      "properties": {
+        "tx_lock_timeout_ms": {
+          "type": "object",
+          "required": ["value", "reason"],
+          "properties": {
+            "value": { "const": 1000 },
+            "reason": { "type": "string", "minLength": 20 }
+          },
+          "additionalProperties": false
+        },
+        "decoder_max_payload_len": {
+          "type": "object",
+          "required": ["value", "reason"],
+          "properties": {
+            "value": { "const": 65535 },
+            "reason": { "type": "string", "minLength": 20 }
+          },
+          "additionalProperties": false
+        },
+        "decoder_default_capacity_bytes": {
+          "type": "object",
+          "required": ["value", "formula", "reason"],
+          "properties": {
+            "value": { "const": 65547 },
+            "formula": { "const": "header_size + checksum_size + decoder_max_payload_len" },
+            "reason": { "type": "string", "minLength": 20 }
+          },
+          "additionalProperties": false
+        },
+        "decoder_initial_capacity_cap_bytes": {
+          "type": "object",
+          "required": ["value", "reason"],
+          "properties": {
+            "value": { "const": 4096 },
+            "reason": { "type": "string", "minLength": 20 }
+          },
+          "additionalProperties": false
+        },
+        "transport_service_frame_budget": {
+          "type": "object",
+          "required": ["value", "reason"],
+          "properties": {
+            "value": { "const": 32 },
+            "reason": { "type": "string", "minLength": 20 }
+          },
+          "additionalProperties": false
+        },
+        "sync_drain_timeout_ms": {
+          "type": "object",
+          "required": ["value", "reason"],
+          "properties": {
+            "value": { "const": 1000 },
+            "reason": { "type": "string", "minLength": 20 }
+          },
+          "additionalProperties": false
+        },
+        "sync_silence_resend_interval_ms": {
+          "type": "object",
+          "required": ["value", "reason"],
+          "properties": {
+            "value": { "const": 50 },
+            "reason": { "type": "string", "minLength": 20 }
+          },
+          "additionalProperties": false
+        },
+        "sync_incomplete_backoff_ms": {
+          "type": "object",
+          "required": ["value", "reason"],
+          "properties": {
+            "value": { "const": 10 },
+            "reason": { "type": "string", "minLength": 20 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "verification_strategy": {
+      "type": "object",
+      "required": [
+        "fast_first",
+        "build_policy",
+        "hardware_policy",
+        "evidence_keys"
+      ],
+      "properties": {
+        "fast_first": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "build_policy": {
+          "type": "object",
+          "required": ["default", "serialize_platformio", "avoid_clean_build_unless"],
+          "properties": {
+            "default": { "const": "incremental_affected_environment" },
+            "serialize_platformio": { "const": true },
+            "avoid_clean_build_unless": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "hardware_policy": {
+          "type": "object",
+          "required": [
+            "flash_only_when",
+            "smoke_before_matrix",
+            "parallelize_only_with_exclusive_serial_and_power_locks"
+          ],
+          "properties": {
+            "flash_only_when": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "minItems": 1
+            },
+            "smoke_before_matrix": { "const": true },
+            "parallelize_only_with_exclusive_serial_and_power_locks": { "const": true }
+          },
+          "additionalProperties": false
+        },
+        "evidence_keys": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

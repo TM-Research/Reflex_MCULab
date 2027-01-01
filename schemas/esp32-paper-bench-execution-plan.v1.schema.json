@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "esp32-paper-bench-execution-plan.v1",
+  "title": "ESP32 Paper Bench Execution Plan",
+  "type": "object",
+  "required": [
+    "schema",
+    "plan_sha256",
+    "status",
+    "next_stage",
+    "host_blockers",
+    "hardware_blockers",
+    "devices",
+    "models",
+    "datasets",
+    "transports",
+    "runs",
+    "expected_matrix_cells",
+    "stages",
+    "execution_groups",
+    "artifact_slots",
+    "wall_clock_policy"
+  ],
+  "properties": {
+    "schema": { "const": "esp32-paper-bench-execution-plan.v1" },
+    "plan_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "status": { "enum": ["ready", "blocked"] },
+    "next_stage": { "type": ["string", "null"] },
+    "host_blockers": { "type": "array", "items": { "type": "string" } },
+    "hardware_blockers": { "type": "array", "items": { "type": "string" } },
+    "devices": { "type": "array", "items": { "type": "string" } },
+    "models": { "type": "array", "items": { "type": "string" } },
+    "datasets": { "type": "array", "items": { "type": "string" } },
+    "transports": { "type": "array", "items": { "type": "string" } },
+    "runs": { "type": "integer", "minimum": 1 },
+    "expected_matrix_cells": { "type": "integer", "minimum": 0 },
+    "wall_clock_policy": { "type": "string", "minLength": 1 },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["order", "name", "status", "hardware_required", "cost_class", "parallelism"],
+        "properties": {
+          "order": { "type": "integer", "minimum": 0 },
+          "name": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["ready", "blocked"] },
+          "hardware_required": { "type": "boolean" },
+          "cost_class": { "type": "string", "minLength": 1 },
+          "parallelism": { "type": "string", "minLength": 1 },
+          "command": { "type": "string" },
+          "device": { "type": "string" },
+          "blocked_by": { "type": "array", "items": { "type": "string" } },
+          "expected_cells": { "type": "integer", "minimum": 0 },
+          "drills": { "type": "array", "items": { "type": "string" } },
+          "evidence": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": true
+      }
+    },
+    "execution_groups": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "order",
+          "name",
+          "stage",
+          "status",
+          "hardware_required",
+          "power_required",
+          "serial_required",
+          "parallelism",
+          "blocked_by",
+          "saves_wall_clock_by"
+        ],
+        "properties": {
+          "order": { "type": "integer", "minimum": 0 },
+          "name": { "type": "string", "minLength": 1 },
+          "stage": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["ready", "blocked"] },
+          "hardware_required": { "type": "boolean" },
+          "power_required": { "type": "boolean" },
+          "serial_required": { "type": "boolean" },
+          "parallelism": { "type": "string", "minLength": 1 },
+          "devices": { "type": "array", "items": { "type": "string" } },
+          "drills": { "type": "array", "items": { "type": "string" } },
+          "command": { "type": "string" },
+          "commands": { "type": "array", "items": { "type": "string" } },
+          "actuator_commands": { "type": "array", "items": { "type": "string" } },
+          "cell_count": { "type": "integer", "minimum": 0 },
+          "per_device_cell_count": { "type": "integer", "minimum": 0 },
+          "artifact_kind": { "type": "string" },
+          "operator_evidence_schema": { "type": "string" },
+          "blocked_by": { "type": "array", "items": { "type": "string" } },
+          "saves_wall_clock_by": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": true
+      }
+    },
+    "artifact_slots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["device", "kind", "required"],
+        "properties": {
+          "device": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "minLength": 1 },
+          "required": { "type": "boolean" },
+          "drills": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

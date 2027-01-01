@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Power Relay + PPK2 Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">⚡</span>
+      <div>
+        <h1>Power Lab</h1>
+        <small>Relay &amp; PPK2 control</small>
+      </div>
+    </div>
+    <nav class="tabs">
+      <a class="tab" href="/lab/">MCU Lab</a>
+      <button class="tab active" data-view="control">Control</button>
+      <button class="tab" data-view="devices">Devices</button>
+      <button class="tab" data-view="experiment">Experiment</button>
+      <button class="tab" data-view="data">Recordings</button>
+    </nav>
+    <div class="status-pills">
+      <span id="pill-ws" class="pill bad" title="WebSocket">● link</span>
+      <span id="pill-ppk" class="pill bad" title="PPK2">● PPK2</span>
+      <span id="pill-sim" class="pill warn hidden">SIM</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== CONTROL VIEW ===================== -->
+    <section id="view-control" class="view active">
+      <div class="grid">
+        <!-- Live measurement -->
+        <div class="card span2">
+          <div class="card-head">
+            <h2>Live measurement</h2>
+            <div id="ppk-controls" class="row gap"></div>
+          </div>
+          <div class="readouts">
+            <div class="readout"><span id="ro-current" class="big">—</span><label>Current</label></div>
+            <div class="readout"><span id="ro-voltage" class="big">—</span><label>Voltage</label></div>
+            <div class="readout"><span id="ro-power" class="big">—</span><label>Power</label></div>
+          </div>
+          <canvas id="chart-control" class="chart" height="260"></canvas>
+        </div>
+
+        <!-- Relays -->
+        <div class="card span2">
+          <div class="card-head">
+            <h2>Relays</h2>
+            <div class="row gap">
+              <button id="btn-edit-names" class="btn ghost small">Rename</button>
+              <button id="btn-all-off" class="btn danger small">All OFF</button>
+            </div>
+          </div>
+          <div id="relay-grid" class="relay-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== DEVICES VIEW ===================== -->
+    <section id="view-devices" class="view">
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-head">
+          <h2>Firmware</h2>
+          <div class="row gap">
+            <input type="file" id="fw-file" accept=".bin" />
+            <button class="btn primary small" id="fw-upload">Upload</button>
+            <button class="btn ghost small" id="fw-refresh">Refresh ports</button>
+            <button class="btn small" id="auto-map" title="Power each board on one at a time and detect its UART port">Auto-map ports</button>
+            <button class="btn small" id="detect-baud" title="Power-cycle each board and detect its console baud rate">Detect baud</button>
+            <button class="btn ghost small" id="show-report" title="Show the latest saved report">Report</button>
+          </div>
+        </div>
+        <div id="firmware-list" class="muted">No firmware uploaded.</div>
+      </div>
+
+      <div id="device-grid" class="grid"></div>
+
+      <div class="card span2" id="console-card" style="margin-top:18px">
+        <div class="card-head">
+          <h2>Console / Flash output — <span id="term-title" class="muted">no device</span></h2>
+          <div class="row gap">
+            <button class="btn ghost small" id="term-clear">Clear</button>
+          </div>
+        </div>
+        <pre id="term" class="terminal"></pre>
+        <div class="row gap" style="margin-top:8px">
+          <input id="term-input" placeholder="type and press Enter to send to UART…" style="flex:1" disabled />
+          <button class="btn small" id="term-send" disabled>Send</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== EXPERIMENT VIEW ===================== -->
+    <section id="view-experiment" class="view">
+      <div class="experiment-layout">
+        <div class="run-header card">
+          <div id="exp-status"></div>
+          <div class="row gap">
+            <button id="btn-exp-run" class="btn primary">Run</button>
+            <button id="btn-exp-stop" class="btn danger" disabled>Stop</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card span2">
+            <div class="card-head"><h2>Run setup</h2></div>
+            <div id="exp-form"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Live power</h2></div>
+            <canvas id="chart-exp" class="chart" height="220"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Experiment output</h2>
+              <div class="row gap">
+                <select id="exp-log-stream" title="Output stream">
+                  <option value="workload">workload</option>
+                </select>
+                <input id="exp-log-search" type="search" placeholder="Search output" />
+                <button id="exp-term-download" class="btn ghost small">Download</button>
+                <button id="exp-term-pause" class="btn ghost small">Pause</button>
+                <button id="exp-term-clear" class="btn ghost small">Clear</button>
+              </div>
+            </div>
+            <pre id="exp-terminal" class="terminal terminal-compact"></pre>
+          </div>
+
+          <div class="card span2">
+            <div class="card-head">
+              <h2>Latest results</h2>
+              <button id="btn-exp-refresh-jobs" class="btn ghost small">Refresh</button>
+            </div>
+            <div id="exp-results"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== DATA VIEW ===================== -->
+    <section id="view-data" class="view">
+      <div class="card">
+        <div class="card-head">
+          <h2>Recordings</h2>
+          <button id="btn-refresh-data" class="btn ghost small">Refresh</button>
+        </div>
+        <div id="recordings"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/relays.js"></script>
+  <script src="js/measurement.js"></script>
+  <script src="js/devices.js"></script>
+  <script src="js/experiment.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

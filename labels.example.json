@@ -1,0 +1,36 @@
+{
+  "relays": [
+    {
+      "channel": 1,
+      "name": "LP-MSP430FR2476"
+    },
+    {
+      "channel": 2,
+      "name": "EV59F82A"
+    },
+    {
+      "channel": 3,
+      "name": "SC1634"
+    },
+    {
+      "channel": 4,
+      "name": "IN4"
+    },
+    {
+      "channel": 5,
+      "name": "IN5"
+    },
+    {
+      "channel": 6,
+      "name": "BB51-EK2700A"
+    },
+    {
+      "channel": 7,
+      "name": "SIWX917-DK2605A"
+    },
+    {
+      "channel": 8,
+      "name": "ESP32-C3"
+    }
+  ]
+}

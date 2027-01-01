@@ -1,0 +1,747 @@
+import re
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class FrontendExperimentContractTests(unittest.TestCase):
+    def test_hydrated_job_workload_report_renders_matrix_before_json_fallback(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+        show_job = re.search(
+            r"async function showJob\(jobId, options = \{\}\) \{(?P<body>.*?)\n  function renderResultsShell",
+            source,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(show_job)
+        body = show_job.group("body")
+
+        self.assertIn("job.workload_report", body)
+        self.assertIn("renderJobWorkloadReport(job)", body)
+        self.assertIn("renderJobOnly(job)", body)
+        self.assertLess(body.index("renderJobWorkloadReport(job)"), body.index("renderJobOnly(job)"))
+
+    def test_job_refresh_hydrates_selected_job_instead_of_only_rendering_strip(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+        load_jobs = re.search(
+            r"async function loadJobs\(\) \{(?P<body>.*?)\n  async function showRecordingMeta",
+            source,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(load_jobs)
+        body = load_jobs.group("body")
+
+        self.assertIn("previousSelection", body)
+        self.assertIn("nextSelection", body)
+        self.assertIn("jobs.some(j => j.job_id === selectedJobId)", body)
+        self.assertIn("await showJob(nextSelection, { reloadLog: !previousSelection })", body)
+
+    def test_live_job_logs_do_not_contaminate_selected_job_terminal(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+        on_log = re.search(
+            r"function onJobLog\(msg\) \{(?P<body>.*?)\n  function onExternalOutput",
+            source,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(on_log)
+        body = on_log.group("body")
+
+        self.assertIn("if (selectedJobId && msg.job_id && msg.job_id !== selectedJobId) return", body)
+        self.assertIn("if (!selectedJobId && msg.job_id) selectedJobId = msg.job_id", body)
+
+    def test_selected_active_job_logs_are_polled_from_last_offset(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+        api = (ROOT / "frontend" / "js" / "api.js").read_text(encoding="utf-8")
+        html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+
+        self.assertIn("experimentJobLogStreams", api)
+        self.assertIn("experimentJobLogDownloadUrl", api)
+        self.assertIn('id="exp-log-stream"', html)
+        self.assertIn('id="exp-log-search"', html)
+        self.assertIn('id="exp-term-download"', html)
+        self.assertIn("const ACTIVE_JOB_STATUSES = new Set(['submitted', 'starting', 'running', 'stopping'])", source)
+        self.assertIn("startLogCatchupPolling()", source)
+        poller = re.search(
+            r"async function catchUpSelectedJobLog\(\) \{(?P<body>.*?)\n  function onExternalOutput",
+            source,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(poller)
+        body = poller.group("body")
+
+        self.assertIn("!selectedJobId || !selectedJobIsActive() || logCatchupInFlight", body)
+        self.assertIn("const offsetKey = logOffsetKey(selectedJobId, selectedLogStream)", body)
+        self.assertIn("API.experimentJobLog(selectedJobId, selectedLogStream, offset, 65536)", body)
+        self.assertIn("logOffsets[offsetKey] = log.next_offset", body)
+        self.assertIn("if (log.text) appendTerminal(log.text)", body)
+        self.assertIn("function refreshLogStreams(job)", source)
+        self.assertIn("API.experimentJobLogStreams(job.job_id)", source)
+        self.assertIn("function downloadSelectedLog()", source)
+        self.assertIn("API.experimentJobLogDownloadUrl(selectedJobId, selectedLogStream)", source)
+        self.assertIn("a.download = `${selectedJobId}.${selectedLogStream}.log`", source)
+        self.assertIn("function renderTerminalText()", source)
+
+    def test_submit_uses_immediate_submitting_state(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+        run = re.search(
+            r"async function run\(\) \{(?P<body>.*?)\n  async function stop",
+            source,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(run)
+        body = run.group("body")
+
+        self.assertIn("if (submitting) return", body)
+        self.assertIn("submitting = true", body)
+        self.assertIn("submitting = false", body)
+        self.assertIn("renderStatus(lastStatus)", body)
+        self.assertIn("running || submitting", source)
+
+    def test_gold_workflow_presets_are_card_based_with_cell_estimates(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+        css = (ROOT / "frontend" / "css" / "style.css").read_text(encoding="utf-8")
+
+        self.assertIn("const WORKFLOW_PRESETS", source)
+        for preset in ("preflight", "smoke", "pilot", "paired", "gold_raw", "resume"):
+            self.assertIn(f"id: '{preset}'", source)
+        self.assertIn("function renderWorkflowPresets(m)", source)
+        self.assertIn("data-preset", source)
+        self.assertIn("estimate.smokeCells", source)
+        self.assertIn("estimate.adapterCells", source)
+        self.assertIn("estimate.studyCells", source)
+        self.assertIn("estimate.runCells", source)
+        self.assertIn("serial_adapter_benchmark: true", source)
+        self.assertIn("serial_adapter_benchmark: false", source)
+        self.assertIn("exp-serial-adapter-benchmark", source)
+        self.assertIn("Adapter bench", source)
+        self.assertIn("raw on-chip", source)
+        self.assertIn('<input id="exp-profile" type="hidden"', source)
+        self.assertNotIn('<select id="exp-profile">', source)
+        self.assertIn(".preset-grid", css)
+        self.assertIn(".preset-card.active", css)
+
+    def test_rust_sidecar_is_explicit_advanced_backend_and_evidence_gated(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+        mcu_field = re.search(
+            r"<select id=\"exp-mcu-transport\">(?P<body>.*?)</select>",
+            source,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(mcu_field)
+        body = mcu_field.group("body")
+
+        self.assertIn('option value="python"', body)
+        self.assertIn('option value="rust"', body)
+        self.assertIn("Rust sidecar (evidence-gated)", body)
+        self.assertIn("esp32-streamer readiness", source)
+        self.assertIn("phase-contract checks", source)
+        self.assertIn("Python vs Rust MCU backend", source)
+
+    def test_frontend_surfaces_rust_sidecar_serial_open_readiness(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+
+        self.assertIn("function renderMcuTransportReadiness", source)
+        self.assertIn("Rust sidecar readiness", source)
+        self.assertIn("serial_open_checks", source)
+        self.assertIn("Serial-open checks", source)
+        self.assertIn("ownership.lock_contract", source)
+        self.assertIn("renderMcuTransportReadiness(mcuInfo)", source)
+
+    def test_recovered_job_evidence_is_visible_in_report_and_fallback_views(self):
+        api = (ROOT / "frontend" / "js" / "api.js").read_text(encoding="utf-8")
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+
+        self.assertIn("resumeExperimentJob", api)
+        self.assertIn("/api/experiments/jobs/${encodeURIComponent(jobId)}/resume", api)
+        self.assertIn("experiment-resume-request.v1", api)
+        self.assertIn("function renderRecoverySummary", source)
+        self.assertIn("function renderRecoveryWorkbench", source)
+        self.assertIn("function renderRecoveryCellList", source)
+        self.assertIn("recovery.recovered_workload_report", source)
+        self.assertIn("recovered.recovery_contract", source)
+        self.assertIn("Recovered evidence", source)
+        self.assertIn("Recovery contract", source)
+        self.assertIn("partial report", source)
+        self.assertIn("recovered.sha256", source)
+        self.assertIn("contract.verification_cache_schema_sha256", source)
+        self.assertIn("contract.recovery_projection", source)
+        self.assertIn("Ledger recovery", source)
+        self.assertIn("projection.reusable_count", source)
+        self.assertIn("projection.remaining_count", source)
+        self.assertIn("projection.failed_count", source)
+        self.assertIn("projection.blocked_count", source)
+        self.assertIn("projection.ignored_cells", source)
+        self.assertIn("projection.next_run_plan", source)
+        self.assertIn("Next-run plan", source)
+        self.assertIn("Reusable cells", source)
+        self.assertIn("Remaining cells", source)
+        self.assertIn("Failed cells", source)
+        self.assertIn("Blocked cells", source)
+        self.assertIn("Ignored cells", source)
+        self.assertIn("contract.execution_ledger_artifact_sha256", source)
+        self.assertIn("const resumePayload = contract.resume_payload", source)
+        self.assertIn("const canResume = !!(contract.resume_supported && resumePayload.schema_id && resumeJobId)", source)
+        self.assertIn("Resume API", source)
+        self.assertIn("Resume remaining", source)
+        self.assertIn('data-resume-job="${esc(resumeJobId)}"', source)
+        self.assertIn("function resumeJob(jobId)", source)
+        self.assertIn("API.resumeExperimentJob(jobId, `ui-resume-${Date.now()}`)", source)
+        self.assertIn("appendTerminal(`[job] ${activeJobId} resumed from ${jobId}\\n`)", source)
+        self.assertIn("function bindRecoveryActions", source)
+        self.assertIn("button.onclick = () => resumeJob(button.dataset.resumeJob)", source)
+        self.assertIn("resumePayload.api", source)
+        self.assertIn("resumePayload.workload_report_sha256", source)
+        self.assertIn("resumePayload?.next_run_plan", source)
+        self.assertIn("projection.reusable_cells", source)
+        self.assertIn("projection.remaining_cells", source)
+        self.assertIn(".recovery-workbench", css := (ROOT / "frontend" / "css" / "style.css").read_text(encoding="utf-8"))
+        self.assertIn(".recovery-plan", css)
+        self.assertIn(".recovery-cell-group", css)
+        self.assertIn("renderRecoverySummary(job.recovery)", source)
+        self.assertIn("recovery: job.recovery || {}", source)
+        self.assertIn("renderRecoverySummary(meta.recovery)", source)
+        self.assertIn("summary.verification_cache_status", source)
+        self.assertIn("summary.publication_verification", source)
+        self.assertIn("publicationVerification.next_gate", source)
+        self.assertIn("publicationVerification.next_input_sha256", source)
+        self.assertIn("recovered.schema_validation_status", source)
+        self.assertIn("renderRecoveredJobWorkloadReport(job)", source)
+        self.assertIn("job.recovery?.recovered_workload_report?.summary", source)
+
+    def test_startup_reconciliation_is_visible_in_experiment_cockpit(self):
+        app_source = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+
+        self.assertIn("startup_reconciliation", app_source)
+        self.assertIn("setStartupReconciliation", app_source)
+        self.assertIn("startupReconciliation", source)
+        self.assertIn("renderStartupSafetyStrip", source)
+        self.assertIn("Startup safety", source)
+        self.assertIn("safe.serial_dead_locks_removed", source)
+        self.assertIn("safe.serial_live_external_locks", source)
+
+    def test_device_cards_expose_external_serial_lock_admin_release(self):
+        api = (ROOT / "frontend" / "js" / "api.js").read_text(encoding="utf-8")
+        source = (ROOT / "frontend" / "js" / "devices.js").read_text(encoding="utf-8")
+
+        self.assertIn("serialLocks", api)
+        self.assertIn("cleanupSerialLocks", api)
+        self.assertIn("releaseSerialLock", api)
+        self.assertIn("/api/serial/locks/${encodeURIComponent(lockId)}/release", api)
+        self.assertIn("owner.cross_process && owner.lock_id", source)
+        self.assertIn("external serial lock pid", source)
+        self.assertIn("data-act=\"release-lock\"", source)
+        self.assertIn("API.releaseSerialLock(owner.lock_id", source)
+        self.assertIn("Release live external serial lock", source)
+
+    def test_setup_preflight_strip_shows_devices_serial_ppk_pipeline_and_cells(self):
+        app_source = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+
+        self.assertIn("Experiment.setBenchStatus({ ppk2: s.ppk2 })", app_source)
+        self.assertIn("function setupPreflightSummary", source)
+        self.assertIn("function renderSetupPreflightStrip", source)
+        self.assertIn("const preflight = renderSetupPreflightStrip(m)", source)
+        self.assertIn("devices <b>", source)
+        self.assertIn("serial <b>", source)
+        self.assertIn("busy <b>", source)
+        self.assertIn("PPK2 <b>", source)
+        self.assertIn("pipeline <b>", source)
+        self.assertIn("cells <b>", source)
+        self.assertIn("PPK2 disconnected", source)
+        self.assertIn("serial busy", source)
+        self.assertIn("m.serial_adapter_benchmark", source)
+        self.assertIn("const adapterCells = (m.serial_adapter_benchmark ? targets.length : 0)", source)
+
+    def test_frontend_submits_serial_adapter_benchmark_workload_flag(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+
+        self.assertIn("serial_adapter_benchmark: false", source)
+        self.assertIn("serial_adapter_benchmark: !!g('exp-serial-adapter-benchmark')?.checked", source)
+        self.assertIn("serial_adapter_benchmark: m.serial_adapter_benchmark", source)
+        self.assertIn("${estimate.adapterCells} adapter", source)
+
+    def test_matrix_prefers_standardized_evidence_cells(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+
+        self.assertIn("function matrixDisplayRows", source)
+        self.assertIn("const cells = Array.isArray(evidence?.cells)", source)
+        self.assertIn("renderMetricMatrix(displayRows, !!(evidence.cells || []).length)", source)
+        self.assertIn("Comparison matrix${fromEvidence ? ' · evidence contract' : ''}", source)
+
+    def test_metric_matrix_has_grouped_views_and_classification_metrics(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+        css = (ROOT / "frontend" / "css" / "style.css").read_text(encoding="utf-8")
+
+        self.assertIn("function matrixColumnGroups", source)
+        self.assertIn("function renderGroupedMetricTable", source)
+        self.assertIn("function bindMatrixViewTabs", source)
+        self.assertIn("function renderRawMetricMatrix", source)
+        self.assertIn("bindMatrixViewTabs()", source)
+        self.assertIn("const MATRIX_VIEW_IDS = ['overview', 'accuracy', 'speed', 'power', 'transport', 'resources', 'environment', 'raw']", source)
+        self.assertIn('data-matrix-view="${esc(group.id)}"', source)
+        self.assertIn('data-matrix-view="raw"', source)
+        for label in ["Overview", "Accuracy", "Speed", "Power", "Transport", "Resources", "Environment", "Raw evidence"]:
+            self.assertIn(label, source)
+        for metric in [
+            "precision",
+            "recall",
+            "balanced_accuracy",
+            "specificity",
+            "false_positive_rate",
+            "false_negative_rate",
+            "mcc",
+            "confusion_matrix",
+        ]:
+            self.assertIn(metric, source)
+        self.assertIn(".matrix-view-tabs", css)
+        self.assertIn(".matrix-view-panel.active", css)
+        self.assertIn(".matrix-table.grouped", css)
+        self.assertIn("summary.wall_clock_summary", source)
+        self.assertIn("Wall clock", source)
+        self.assertIn("wallClock.projected_remaining_s", source)
+        self.assertIn("wallClock.cache?.skipped_cell_count", source)
+        self.assertIn("wallClock.retry?.retry_attempt_count", source)
+
+    def test_run_blockers_render_above_metric_matrix(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+        render_meta = re.search(
+            r"function renderMetaResults\(meta\) \{(?P<body>.*?)\n  function renderRecoverySummary",
+            source,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(render_meta)
+        body = render_meta.group("body")
+
+        self.assertIn("function renderRunBlockers", source)
+        self.assertIn("function renderRemainingBenchProof", source)
+        self.assertIn("renderRunBlockers(report, meta)", body)
+        self.assertIn("renderRemainingBenchProof(report.summary?.remaining_bench_proof || {})", body)
+        self.assertIn("renderFaultDrillEvidence(report.fault_drills || {})", body)
+        self.assertIn("renderBenchExecutionGroups(report.bench_execution_plan || report.readiness?.bench_execution_plan || {})", body)
+        self.assertLess(body.index("renderRunBlockers(report, meta)"), body.index("renderMetricHighlights"))
+        self.assertLess(body.index("renderRemainingBenchProof"), body.index("renderMetricHighlights"))
+        self.assertLess(body.index("renderRunBlockers(report, meta)"), body.index("renderMetricMatrix"))
+        self.assertLess(body.index("renderFaultDrillEvidence(report.fault_drills || {})"), body.index("renderMetricHighlights"))
+        self.assertLess(body.index("renderBenchExecutionGroups"), body.index("renderMetricHighlights"))
+        self.assertIn("summary.schema_validation || report.schema_validation", source)
+        self.assertIn("summary.publication_readiness_profile", source)
+        self.assertIn("schema.publication_schema_status", source)
+        self.assertIn("Publication schema", source)
+        self.assertIn("strict publication schema failures", source)
+        self.assertIn("readiness.blocking_gates", source)
+        self.assertIn("readiness.blocking_summary", source)
+        self.assertIn("summary.publication_evidence_partition", source)
+        self.assertIn("Evidence split", source)
+        self.assertIn("certifying_count", source)
+        self.assertIn("partial_count", source)
+        self.assertIn("next_partial_gate", source)
+        self.assertIn("recoveryProjection.next_run_plan", source)
+        self.assertIn("recoveryContract.resume_payload?.next_run_plan", source)
+        self.assertIn("Recovery next run", source)
+        self.assertIn("recoveryPlan.retry_cell_ids", source)
+        self.assertIn("recoveryPlan.remaining_cell_ids", source)
+        self.assertIn("recoveryPlan.blocked_cell_ids", source)
+        self.assertIn("blockingSummary.verification_queue", source)
+        self.assertIn("blockingSummary.next_verification", source)
+        self.assertIn("gate.detail || gate.reason", source)
+        self.assertIn("[gate.next_command, gate.next_actuator_command].filter(Boolean).join(' | ')", source)
+        self.assertIn("blockingSummary.by_status", source)
+        self.assertIn("blockingSummary.top", source)
+        self.assertIn("gate.verification_hint", source)
+        self.assertIn("hint.verification_command", source)
+        self.assertIn("hint.verification_cache_key", source)
+        self.assertIn("hint.verification_cost_class", source)
+        self.assertIn("hint.verification_hardware_required", source)
+        self.assertIn("verification_input_sha256", source)
+        self.assertIn("readiness.publication_ready", source)
+        self.assertIn("gold-profile evidence", source)
+        self.assertIn("summary.remaining_bench_proof", source)
+        self.assertIn("Remaining bench proof", source)
+        self.assertIn("next_hardware_group", source)
+        self.assertIn("remaining_examples", source)
+        self.assertIn("remaining_batch_summary", source)
+        self.assertIn("esp32-paper-remaining-bench-batch-summary.v1", source)
+        self.assertIn("batchSummaryLabel", source)
+        self.assertIn("summary.device_batches", source)
+        self.assertIn("summary.by_device", source)
+        self.assertIn("summary.by_reason", source)
+        self.assertIn("suggested_command", source)
+        self.assertIn("suggested_actuator_command", source)
+        self.assertIn("next_actuator_command", source)
+        self.assertIn("exampleActuatorCommands", source)
+        self.assertIn("exampleCommands", source)
+        self.assertIn("cellExampleLabel", source)
+        self.assertIn("cell.drill ? `drill ${cell.drill}` : ''", source)
+        self.assertIn("cell.reason", source)
+        self.assertIn("e.g. ${cellExampleLabel(examples[0])}", source)
+        self.assertIn("hardware_required_remaining_count", source)
+        self.assertIn("power_required_remaining_count", source)
+        self.assertIn("serial_required_remaining_count", source)
+        self.assertIn("Run the next wall-clock ordered bench proof group", source)
+        self.assertIn("function renderFaultDrillEvidence", source)
+        self.assertIn("Fault drills", source)
+        self.assertIn("Physical proof", source)
+        self.assertIn("operator evidence required for physical drills", source)
+        self.assertIn("record_operator_evidence_command", source)
+        self.assertIn("record_actuator_evidence_command", source)
+        self.assertIn("operator_evidence_command", source)
+        self.assertIn("actuator_evidence_command", source)
+        self.assertIn("actuator cmd", source)
+        self.assertIn("record cmd", source)
+        self.assertIn("faultDrills.results", source)
+        self.assertIn("operator_evidence_artifact", source)
+        self.assertIn("saturation_evidence_artifact", source)
+        self.assertIn("saturation_attempt_artifact", source)
+        self.assertIn("saturation_attempt || {}", source)
+        self.assertIn("saturationArtifacts", source)
+        self.assertIn("saturationAttemptArtifacts", source)
+        self.assertIn("attempt errors ${attemptErrors}", source)
+        self.assertIn("attempt ${attempt.status}", source)
+        self.assertIn("function artifactLink", source)
+        self.assertIn("function artifactSummaryLinks", source)
+        self.assertIn("API.experimentArtifactUrl(artifact.path)", source)
+        self.assertIn("download>${esc(label)}</a>", source)
+        self.assertIn("artifactLink(item.evidence?.saturation_attempt_artifact, 'attempt')", source)
+        self.assertIn("evidence-artifact-links", source)
+        self.assertIn("procedure?.artifact", source)
+        self.assertIn("artifactLabel", source)
+        self.assertIn(".evidence-artifact-links", (ROOT / "frontend" / "css" / "style.css").read_text(encoding="utf-8"))
+        self.assertIn("report.serial_availability", source)
+        self.assertIn("summary.matrix_completeness", source)
+        self.assertIn("rawAttestationRows", source)
+        self.assertIn("Raw attestation", source)
+        self.assertIn("raw_wire_frame_type", source)
+        self.assertIn("raw wire frame, payload layout, checksum", source)
+        self.assertIn("audit.remaining_gaps", source)
+        self.assertIn("Run verdict", source)
+        self.assertIn("Blockers", source)
+        self.assertIn("nextAction", source)
+
+    def test_recovered_evidence_renders_gold_contract_statuses(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+        recovered = re.search(
+            r"function renderRecoverySummary\(recovery\) \{(?P<body>.*?)\n  function renderFaultDrillEvidence",
+            source,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(recovered)
+        body = recovered.group("body")
+
+        self.assertIn("const statuses = summary.evidence_statuses || {}", body)
+        for label, key, fallback in (
+            ("Runtime ABI", "statuses.model_runtime", "summary.model_runtime_contract_status"),
+            ("Zero-overhead ABI", "statuses.zero_overhead_abi", "summary.zero_overhead_abi_status"),
+            ("Lean ESP-IDF", "statuses.lean_sdkconfig", "summary.lean_sdkconfig_status"),
+            ("Bench proof", "statuses.remaining_bench_proof", "summary.remaining_bench_proof?.status"),
+        ):
+            self.assertIn(label, body)
+            self.assertIn(key, body)
+            self.assertIn(fallback, body)
+
+    def test_bench_execution_groups_are_visible_before_metrics(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+        css = (ROOT / "frontend" / "css" / "style.css").read_text(encoding="utf-8")
+
+        self.assertIn("function renderBenchExecutionGroups", source)
+        self.assertIn("plan.execution_groups", source)
+        self.assertIn("Bench execution groups", source)
+        self.assertIn("power_required", source)
+        self.assertIn("serial_required", source)
+        self.assertIn("cell_count", source)
+        self.assertIn("expected_matrix_cells", source)
+        self.assertIn("saves_wall_clock_by", source)
+        self.assertIn("group.commands", source)
+        self.assertIn("Next command", source)
+        self.assertIn("bench-groups-detail", source)
+        self.assertIn(".evidence-panel.bench-execution-groups", css)
+        self.assertIn(".bench-groups-detail", css)
+        self.assertIn("text-overflow: ellipsis", css)
+
+    def test_frontend_loads_cross_job_pipeline_comparisons(self):
+        api = (ROOT / "frontend" / "js" / "api.js").read_text(encoding="utf-8")
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+
+        self.assertIn("experimentPipelineComparisons", api)
+        self.assertIn("/api/experiments/pipeline-comparisons", api)
+        self.assertIn("pipelineComparisonSummary", source)
+        self.assertIn("API.experimentPipelineComparisons()", source)
+        self.assertIn("pipelineComparisonSummary?.comparisons", source)
+        self.assertIn("pipelineComparisonSummary?.mcu_transport_comparisons", source)
+        self.assertIn("pipelineComparisonSummary?.mcu_transport_diagnostics", source)
+        self.assertIn("experimentArtifactUrl", api)
+        self.assertIn("/api/experiments/artifacts/download?name=", api)
+        self.assertIn("usingCrossJobComparisons", source)
+        self.assertIn("function renderPipelineComparisonProvenance", source)
+        self.assertIn("Comparison evidence", source)
+        self.assertIn("summary.artifact", source)
+        self.assertIn("summary.device_profiles", source)
+        self.assertIn("summary.metric_catalog", source)
+        self.assertIn("summary.requirement_trace", source)
+        self.assertIn("artifact.sha256", source)
+        self.assertIn("artifact.immutable_file || artifact.file", source)
+        self.assertIn("deviceProfiles.manifest_sha256", source)
+        self.assertIn("devices ${esc(deviceHash)}", source)
+        self.assertIn("metricCatalog.manifest_sha256", source)
+        self.assertIn("metrics ${esc(metricHash)}", source)
+        self.assertIn("requirementTrace.manifest_sha256", source)
+        self.assertIn("reqs ${esc(requirementHash)}", source)
+        self.assertIn("workload_report_sha256", source)
+        self.assertIn("sources ${esc(reports.length)}", source)
+        self.assertIn("artifact.index_sha256", source)
+        self.assertIn("API.experimentArtifactUrl(artifact.index_file)", source)
+        self.assertIn("Index ${esc(indexHash)}", source)
+        self.assertIn("artifact.size_bytes", source)
+        self.assertIn("selection_policy?.dedupe", source)
+        self.assertIn("API.experimentArtifactUrl(artifactDownload)", source)
+        self.assertIn("Artifact JSON", source)
+        self.assertIn("renderPipelineComparisons(comparisons, usingCrossJobComparisons ? pipelineComparisonSummary : null, pipelineDiagnostics)", source)
+
+    def test_frontend_renders_comparison_pairing_diagnostics(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+        css = (ROOT / "frontend" / "css" / "style.css").read_text(encoding="utf-8")
+
+        self.assertIn("pipeline_comparison_diagnostics", source)
+        self.assertIn("mcu_transport_comparison_diagnostics", source)
+        self.assertIn("function renderComparisonDiagnostics", source)
+        self.assertIn("Host/raw pairing diagnostics", source)
+        self.assertIn("Python/Rust transport pairing diagnostics", source)
+        self.assertIn("near miss: ${esc(fields)}", source)
+        self.assertIn("incompatible_identity_fields", source)
+        self.assertIn(".comparison-diagnostics", css)
+        self.assertIn(".comparison-diagnostic", css)
+
+    def test_frontend_preserves_raw_onchip_attestation_for_matrix_display(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+
+        self.assertIn("onchip_attestation: base.onchip_attestation || cell.onchip_attestation", source)
+        self.assertIn("onchip=${onchipAttest.status}", source)
+        self.assertIn("wire_frame=${onchipAttest.raw_wire_frame_type}", source)
+        self.assertIn("wire_layout=${onchipAttest.raw_wire_payload_layout}", source)
+        self.assertIn("raw ${esc(onchipAttest.status)}", source)
+
+    def test_run_header_surfaces_transport_contract_validation(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+
+        self.assertIn("function renderMetricHighlights", source)
+        self.assertIn("const summary = report.summary || {}", source)
+        self.assertIn("async function loadSchemaContracts", source)
+        self.assertIn("API.experimentSchemas()", source)
+        self.assertIn("renderContractStrip()", source)
+        self.assertIn("esp32-paper-transport-abi.v1", source)
+        self.assertIn("esp32-paper-verification-cache.v1", source)
+        self.assertIn("esp32-paper-device-profiles.v1", source)
+        self.assertIn("esp32-paper-metric-catalog.v1", source)
+        self.assertIn("esp32-paper-requirement-trace.v1", source)
+        self.assertIn("validation.status", source)
+        self.assertIn("st = st || { state: 'idle' }", source)
+        self.assertIn("errors.join('\\n')", source)
+        self.assertIn("checksummed_frame_overhead_bytes", source)
+        self.assertIn("coalesced_payload_max_bytes", source)
+        self.assertIn("evidence.transport_abi_status", source)
+        self.assertIn("evidence.raw_onchip_status", source)
+        self.assertIn("evidence.device_profile_status", source)
+        self.assertIn("evidence.metric_catalog_status", source)
+        self.assertIn("evidence.requirement_trace_status", source)
+        self.assertIn("evidence.firmware_contract_status", source)
+        self.assertIn("evidence.zero_overhead_abi_status", source)
+
+    def test_frontend_defaults_only_offer_current_tm_models(self):
+        source = (ROOT / "frontend" / "js" / "experiment.js").read_text(encoding="utf-8")
+
+        self.assertIn("const MODEL_OPTIONS = ['TM_BO', 'TM_VANILLA', 'TM_SPARSE']", source)
+        self.assertNotIn("'BNN'", source)
+        self.assertNotIn("'EFDT'", source)
+        self.assertNotIn("'HOEFFDING'", source)
+        self.assertNotIn("'HAT'", source)
+        self.assertIn("Model runtime", source)
+        self.assertIn("model_runtime_contract_status", source)
+        self.assertIn("model_runtime_model_count", source)
+        self.assertIn("model_runtime_accepts_packed_bits_count", source)
+        self.assertIn("abiFlag('c_abi', evidence.model_runtime_c_model_abi)", source)
+        self.assertIn("abiFlag('context', evidence.model_runtime_explicit_runtime_context)", source)
+        self.assertIn("abiFlag('arena', evidence.model_runtime_static_arena_admission)", source)
+        self.assertIn(
+            "abiFlag('config_ext', evidence.model_runtime_generic_model_config_extension_contract)",
+            source,
+        )
+        self.assertIn("abiFlag('raw_zero_copy', evidence.model_runtime_raw_batch_zero_copy_contract)", source)
+        self.assertIn("abiFlag('no_heap_hot', evidence.model_runtime_hot_path_no_heap_contract)", source)
+        self.assertIn("zero_overhead_abi_checked_file_count", source)
+        self.assertIn("zero_overhead_abi_hot_path_file_count", source)
+        self.assertIn("zero_overhead_abi_forbidden_pattern_count", source)
+        self.assertIn("Zero overhead", source)
+        self.assertIn("model ${esc(evidence.model_runtime_contract_status || 'missing')}", source)
+        self.assertIn("zero ${esc(evidence.zero_overhead_abi_status || 'missing')}", source)
+        self.assertIn("evidence.resource_status", source)
+        self.assertIn("Transport ABI ${evidence.transport_abi_id}", source)
+        self.assertIn("ABI ${esc(evidence.transport_abi_status || 'missing')}", source)
+        self.assertIn("Raw on-chip", source)
+        self.assertIn("<th>UART util</th>", source)
+        self.assertIn("<th>Payload eff</th>", source)
+        self.assertIn("<th>Limit</th>", source)
+        self.assertIn("<th>Host write</th>", source)
+        self.assertIn("<th>Host read</th>", source)
+        self.assertIn("<th>ACK</th>", source)
+        self.assertIn("<th>DONE</th>", source)
+        self.assertIn("<th>Train s</th>", source)
+        self.assertIn("<th>Infer s</th>", source)
+        self.assertIn("<th>Train cyc</th>", source)
+        self.assertIn("<th>Test cyc</th>", source)
+        self.assertIn("<th>Model KB</th>", source)
+        self.assertIn("<th>Heap KB</th>", source)
+        self.assertIn("<th>Max alloc KB</th>", source)
+        self.assertIn("<th>Stack free KB</th>", source)
+        self.assertIn("<th>Frag %</th>", source)
+        self.assertIn("<th>FW KB</th>", source)
+        self.assertIn("<th>FW proof</th>", source)
+        self.assertIn("<th>Flash util</th>", source)
+        self.assertIn("uart_gap_ratio", source)
+        self.assertIn("theoretical_uart_bps", source)
+        self.assertIn("protocol_payload_efficiency", source)
+        self.assertIn("effective_payload_bps", source)
+        self.assertIn("payload_bps_gap: base.transport_health?.payload_bps_gap ?? serial.payload_bps_gap", source)
+        self.assertIn("payload_bps_gap_ratio", source)
+        self.assertIn("transport_optimality", source)
+        self.assertIn("transportEvidence.transport_optimality", source)
+        self.assertIn("transportEvidence.efficiency_thresholds", source)
+        self.assertIn("transportEvidence.fault_counters", source)
+        self.assertIn("transportEvidence.frame_accounting", source)
+        self.assertIn("transportEvidence.serial_adapter_benchmark", source)
+        self.assertIn("adapterBenchmark.status", source)
+        self.assertIn("function adapterBenchmarkLabel", source)
+        self.assertIn("Adapter bench", source)
+        self.assertIn("thresholds ${transportThresholds.status}", source)
+        self.assertIn("faults ${faultCounters.status}", source)
+        self.assertIn("frames ${frameAccounting.status}", source)
+        self.assertIn("bottleneck ? ` · ${bottleneck}` : ''", source)
+        self.assertIn("summary.worst_cell_highlights", source)
+        self.assertIn("Worst cell", source)
+        self.assertIn("worstCells.by_metric?.test_latency_ms", source)
+        self.assertIn("worstCells.by_metric?.uart_utilization", source)
+        self.assertIn("worstCells.by_metric?.queue_full_count", source)
+        self.assertIn("lat ${worstLatency.row.display}", source)
+        self.assertIn("limit.payload_utilization", source)
+        self.assertIn("limit.gap_class", source)
+        self.assertIn("limiting=${limit.limiting_factor}", source)
+        self.assertIn("theoretical_limit_assumption: base.transport_health?.theoretical_limit_assumption ?? serial.theoretical_limit_assumption", source)
+        self.assertIn("theoretical_uart_bps_formula", source)
+        self.assertIn("protocol_overhead_source", source)
+        self.assertIn("protocol_payload_efficiency_formula", source)
+        self.assertIn("payload_bps_gap_formula", source)
+        self.assertIn("frame_accounting: base.transport_health?.frame_accounting ?? serial.frame_accounting", source)
+        self.assertIn("fault_counters: base.transport_health?.fault_counters ?? serial.fault_counters", source)
+        self.assertIn("frame_accounting=${frameAcct.status}", source)
+        self.assertIn("fault_counters=${faultCounters.status}", source)
+        self.assertIn("checksum_failures", source)
+        self.assertIn("frames ${frameSummary}", source)
+        self.assertIn("observed_frame_eff", source)
+        self.assertIn("limit_formula=${r.transport_health.theoretical_uart_bps_formula}", source)
+        self.assertIn("eff_formula=${r.transport_health.protocol_payload_efficiency_formula}", source)
+        self.assertIn("r.transport_health?.payload_bps_gap != null ? `gap=${fmtNum(r.transport_health.payload_bps_gap / 1000, 1)} kbps` : ''", source)
+        self.assertIn("Copy budget", source)
+        self.assertIn("zero_copy_hot_path_count", source)
+        self.assertIn("bounded_copy_path_count", source)
+        self.assertIn("max_tx_writes_per_frame", source)
+        self.assertIn("coalesced_payload_max_bytes", source)
+        self.assertIn("copyBudget", source)
+        self.assertIn("host_write_elapsed_s", source)
+        self.assertIn("host_write_calls", source)
+        self.assertIn("host_tx_bytes", source)
+        self.assertIn("host_read_latency_ms: base.transport_health?.host_read_latency_ms ?? serial.host_read_latency_ms", source)
+        self.assertIn("ack_latency_ms: base.transport_health?.ack_latency_ms ?? serial.ack_latency_ms", source)
+        self.assertIn("done_latency_ms: base.transport_health?.done_latency_ms ?? serial.done_latency_ms", source)
+        self.assertIn("host serial read latency distribution", source)
+        self.assertIn("outbound frame to matching ACK latency", source)
+        self.assertIn("command or phase start to matching DONE latency", source)
+        self.assertIn("train_cycles_per_sample", source)
+        self.assertIn("test_cycles_per_sample", source)
+        self.assertIn("train_duration_s: base.train_duration_s ?? perf.train_duration_s", source)
+        self.assertIn("test_duration_s: base.test_duration_s ?? perf.test_duration_s", source)
+        self.assertIn("training wake-active duration", source)
+        self.assertIn("inference wake-active duration", source)
+        self.assertIn("summary.runtime_phase_evidence", source)
+        self.assertIn("Runtime phases", source)
+        self.assertIn("runtimePhase.train_duration_rows", source)
+        self.assertIn("runtime_bounds", source)
+        self.assertIn("model_memory_bytes: base.resource_evidence?.model_memory_bytes ?? resource.model_memory_bytes", source)
+        self.assertIn("free_heap_bytes: base.resource_evidence?.free_heap_bytes ?? resource.free_heap_bytes", source)
+        self.assertIn("max_alloc_bytes: base.resource_evidence?.max_alloc_bytes ?? resource.max_alloc_bytes", source)
+        self.assertIn("peak_allocated_bytes: base.resource_evidence?.peak_allocated_bytes ?? resource.peak_allocated_bytes", source)
+        self.assertIn("resource_contract: base.resource_evidence?.resource_contract ?? resource.resource_contract", source)
+        self.assertIn("stack_high_watermark_bytes: base.resource_evidence?.stack_high_watermark_bytes ?? resource.stack_high_watermark_bytes", source)
+        self.assertIn("fragmentation: base.resource_evidence?.fragmentation ?? resource.fragmentation", source)
+        self.assertIn("freeHeapBytes", source)
+        self.assertIn("stackFreeBytes", source)
+        self.assertIn("resourceContract.heap_pressure_ratio", source)
+        self.assertIn("limiting=${resourceContract.limiting_resource}", source)
+        self.assertIn("res ${esc(resourceContract.status)}", source)
+        self.assertIn("txlock ${esc(txLockMs ?? '-') }ms", source)
+        self.assertIn("rxcap ${esc(decoderCap ?? '-') }B", source)
+        self.assertIn("svc ${esc(serviceBudget ?? '-') }f", source)
+        self.assertIn("sync ${esc(syncResendMs ?? '-') }ms", source)
+        self.assertIn("busy ${esc(syncBackoffMs ?? '-') }ms", source)
+        self.assertIn("sync_silence_retries: base.transport_health?.sync_silence_retries ?? serial.sync_silence_retries", source)
+        self.assertIn("sync_incomplete_retries: base.transport_health?.sync_incomplete_retries ?? serial.sync_incomplete_retries", source)
+        self.assertIn("transport_service_frame_budget: base.transport_health?.transport_service_frame_budget ?? serial.transport_service_frame_budget", source)
+        self.assertIn("sync_resend=${r.transport_health.sync_silence_resend_interval_ms}ms", source)
+        self.assertIn("service_budget=${r.transport_health.transport_service_frame_budget} frames", source)
+        self.assertIn("onchip_attestation: base.onchip_attestation || cell.onchip_attestation", source)
+        self.assertIn("onchip=${onchipAttest.status}", source)
+        self.assertIn("raw ${esc(onchipAttest.status)}", source)
+        self.assertIn("firmware_flash_utilization", source)
+        self.assertIn("firmware_flash_spare_bytes", source)
+        self.assertIn("firmware_flash_budget_source", source)
+        self.assertIn("firmware_flash_utilization_formula", source)
+        self.assertIn("budget_source=${r.resource_evidence.firmware_flash_budget_source}", source)
+        self.assertIn("util_formula=${r.resource_evidence.firmware_flash_utilization_formula}", source)
+        self.assertIn("function firmwareFreshnessByDevice", source)
+        self.assertIn("function renderBuildCacheSummary", source)
+        self.assertIn("Firmware build evidence", source)
+        self.assertIn("const cacheSchemaHash = report?.verification_cache?.schema_record?.sha256", source)
+        self.assertIn("cache ${esc(shortHash(cacheSchemaHash))}", source)
+        self.assertIn("artifact_freshness_status", source)
+        self.assertIn("source_matched", source)
+        self.assertIn("firmware_source_sha256", source)
+        self.assertIn("firmware_source_file_count", source)
+        self.assertIn("build_skipped", source)
+        self.assertIn("build_skip_reason", source)
+        self.assertIn("skipped ${esc(skipped)}/${esc(total)}", source)
+        self.assertIn("configured_cpu_frequency_mhz", source)
+        self.assertIn("cpu_frequency_gap_mhz", source)
+        self.assertIn("configured_psram_mode", source)
+        self.assertIn("verificationHash", source)
+        self.assertIn("verify ${esc(shortHash(verificationHash))}", source)
+        self.assertIn("deviceHash", source)
+        self.assertIn("devices ${esc(shortHash(deviceHash))}", source)
+        self.assertIn("metricHash", source)
+        self.assertIn("metrics ${esc(shortHash(metricHash))}", source)
+        self.assertIn("requirementHash", source)
+        self.assertIn("reqs ${esc(shortHash(requirementHash))}", source)
+
+        css = (ROOT / "frontend" / "css" / "style.css").read_text(encoding="utf-8")
+        self.assertIn(".contract-strip.ok", css)
+        self.assertIn(".contract-strip.failed", css)
+        self.assertIn("--status-ok", css)
+        self.assertIn("--status-warn", css)
+        self.assertIn("--status-bad", css)
+        self.assertIn("--status-muted", css)
+        for selector in (
+            ".contract-strip.partial",
+            ".contract-strip.missing",
+            ".contract-strip.blocked",
+            ".badge.partial",
+            ".badge.blocked",
+            ".evidence-panel.pending",
+            ".evidence-panel.failed",
+            ".evidence-panel.not_requested",
+            ".audit-chip.pending",
+            ".audit-chip.failed",
+            ".audit-chip.unknown",
+        ):
+            self.assertIn(selector, css)
+
+
+if __name__ == "__main__":
+    unittest.main()

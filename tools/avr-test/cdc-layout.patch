@@ -1,0 +1,35 @@
+diff --git a/src/USB/CDC/define.h b/src/USB/CDC/define.h
+index 69e647e..ca25789 100644
+--- a/src/USB/CDC/define.h
++++ b/src/USB/CDC/define.h
+@@ -188,7 +188,7 @@ namespace USB_NAMESPACE {
+     bool     bStateRTS   : 1;   /* RTS -> CTS        */
+   } PACKED LineState_t;
+ 
+-  /* USB InterfaceState : 16 bytes */
++  /* USB InterfaceState : 22 bytes */
+   typedef struct {
+     register8_t  CONFIG   = 0;
+     register8_t  SOF      = 0;
+@@ -199,15 +199,19 @@ namespace USB_NAMESPACE {
+     register16_t BREAKCNT = 0;
+     register16_t TIMEOUT  = 1000;
+     SerialState_t SerialState;
+-    union {
++    union PACKED {
+       LineEncoding_t LineEncoding = {};
+       uint8_t sLineEncoding[sizeof(LineEncoding_t)];
+     };
+-    union {
++    union PACKED {
+       LineState_t bmLineState;
+       register8_t bLineState = 0;
+     };
+   } PACKED Interface_State;
++  static_assert(sizeof(LineEncoding_t) == 7 && sizeof(LineState_t) == 1,
++                "Unexpected CDC line layout");
++  static_assert(sizeof(Interface_State) == 22 && offsetof(Interface_State, LineEncoding) == 14
++                && offsetof(Interface_State, bLineState) == 21, "Unexpected USB state layout");
+ 
+ } /* USB_CDC */
+ 

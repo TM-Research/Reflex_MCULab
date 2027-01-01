@@ -1,0 +1,13 @@
+[Unit]
+Description=Reflex MCU Lab dashboard
+After=network.target
+
+[Service]
+WorkingDirectory=%h/Reflex_MCULab
+ExecStart=%h/Reflex_MCULab/run.sh
+Environment=PRM_SIMULATE=1
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

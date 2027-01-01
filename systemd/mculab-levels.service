@@ -1,0 +1,13 @@
+[Unit]
+Description=MCU Lab read-only GPIO levels
+After=mculab-dashboard.service
+PartOf=mculab-dashboard.service
+
+[Service]
+WorkingDirectory=%h/Reflex_MCULab
+ExecStart=%h/Reflex_MCULab/venv/bin/python backend/gpio_monitor.py 127.0.0.1
+Restart=on-failure
+RestartSec=8
+
+[Install]
+WantedBy=mculab-dashboard.service

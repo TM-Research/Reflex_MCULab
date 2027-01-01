@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "esp32-paper-firmware-contract.v1",
+  "title": "ESP32_Paper firmware contract",
+  "type": "object",
+  "required": [
+    "schema",
+    "status",
+    "framework",
+    "required_envs",
+    "envs",
+    "default_envs",
+    "framework_values",
+    "compile_time_blockers",
+    "zero_overhead_abi",
+    "model_runtime_contract",
+    "lean_sdkconfig",
+    "direct_idf_build_info",
+    "contract_hashes",
+    "errors"
+  ],
+  "properties": {
+    "schema": { "const": "esp32-paper-firmware-contract.v1" },
+    "status": { "const": "ok" },
+    "framework": { "const": "espidf" },
+    "required_envs": { "$ref": "#/$defs/envList" },
+    "envs": { "$ref": "#/$defs/envList" },
+    "default_envs": { "$ref": "#/$defs/envList" },
+    "framework_values": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "const": "espidf" }
+    },
+    "compile_time_blockers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["arduino_blocker"],
+        "properties": {
+          "arduino_blocker": { "const": true }
+        },
+        "additionalProperties": true
+      }
+    },
+    "zero_overhead_abi": {
+      "type": "object",
+      "required": ["status", "checked_files", "errors"],
+      "properties": {
+        "status": { "const": "ok" },
+        "checked_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/checkedFile" }
+        },
+        "errors": {
+          "type": "array",
+          "maxItems": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "model_runtime_contract": {
+      "type": "object",
+      "required": [
+        "status",
+        "model_count",
+        "model_ids",
+        "pointer_length_input_view",
+        "function_pointer_ops_table",
+        "c_model_abi",
+        "explicit_runtime_context",
+        "runtime_global_violations",
+        "inline_model_wrappers",
+        "heap_wrapper_violations",
+        "arena_backed_tm_allocation",
+        "tm_arena_allocation_violations",
+        "static_arena_admission",
+        "borrowed_record_payload_contract",
+        "checksumed_batch_fast_path",
+        "adaptive_ack_window_contract",
+        "generic_model_config_extension_contract",
+        "raw_batch_zero_copy_contract",
+        "hot_path_no_heap_contract",
+        "hot_path_no_heap_checked_files",
+        "hot_path_allocation_violations",
+        "packed_and_feature_paths",
+        "accepts_packed_bits_count",
+        "forbidden_public_abi_patterns",
+        "errors"
+      ],
+      "properties": {
+        "status": { "const": "ok" },
+        "model_count": { "type": "integer", "minimum": 3 },
+        "model_ids": {
+          "type": "object",
+          "required": ["TM_SPARSE", "TM_VANILLA", "TM_BO"],
+          "additionalProperties": true
+        },
+        "pointer_length_input_view": { "const": true },
+        "function_pointer_ops_table": { "const": true },
+        "c_model_abi": { "const": true },
+        "explicit_runtime_context": { "const": true },
+        "runtime_global_violations": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "inline_model_wrappers": { "const": true },
+        "heap_wrapper_violations": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "arena_backed_tm_allocation": { "const": true },
+        "tm_arena_allocation_violations": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "static_arena_admission": { "const": true },
+        "borrowed_record_payload_contract": { "const": true },
+        "checksumed_batch_fast_path": { "const": true },
+        "adaptive_ack_window_contract": { "const": true },
+        "generic_model_config_extension_contract": { "const": true },
+        "raw_batch_zero_copy_contract": { "const": true },
+        "hot_path_no_heap_contract": { "const": true },
+        "hot_path_no_heap_checked_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["path", "exists", "forbidden_patterns"],
+            "properties": {
+              "path": { "type": "string", "minLength": 1 },
+              "exists": { "const": true },
+              "forbidden_patterns": {
+                "type": "array",
+                "maxItems": 0
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "hot_path_allocation_violations": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "packed_and_feature_paths": { "const": true },
+        "accepts_packed_bits_count": { "type": "integer", "minimum": 3 },
+        "forbidden_public_abi_patterns": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "errors": {
+          "type": "array",
+          "maxItems": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "lean_sdkconfig": {
+      "type": "object",
+      "required": [
+        "status",
+        "file_count",
+        "ok_file_count",
+        "files",
+        "disabled_flags",
+        "required_flags",
+        "errors"
+      ],
+      "properties": {
+        "status": { "const": "ok" },
+        "file_count": { "type": "integer", "minimum": 11 },
+        "ok_file_count": { "type": "integer", "minimum": 11 },
+        "files": {
+          "type": "array",
+          "minItems": 11,
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "exists",
+              "status",
+              "enabled_forbidden_flags",
+              "missing_required_flags",
+              "wrong_required_flags"
+            ],
+            "properties": {
+              "path": { "type": "string", "minLength": 1 },
+              "exists": { "const": true },
+              "status": { "const": "ok" },
+              "enabled_forbidden_flags": { "type": "array", "maxItems": 0 },
+              "missing_required_flags": { "type": "array", "maxItems": 0 },
+              "wrong_required_flags": { "type": "object", "maxProperties": 0 }
+            },
+            "additionalProperties": true
+          }
+        },
+        "disabled_flags": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "required_flags": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "enum": ["y", "n"]
+          }
+        },
+        "errors": {
+          "type": "array",
+          "maxItems": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "direct_idf_build_info": {
+      "type": "object",
+      "required": [
+        "schema",
+        "status",
+        "strict_components",
+        "shim_component",
+        "shim_strategy",
+        "relaxes_project_components",
+        "shim_script",
+        "shim_script_sha256",
+        "generate_command",
+        "idf_command_template",
+        "errors"
+      ],
+      "properties": {
+        "schema": { "const": "esp32-paper-direct-idf-build-info-contract.v1" },
+        "status": { "const": "ok" },
+        "strict_components": {
+          "type": "array",
+          "prefixItems": [{ "const": "src" }, { "const": "__pio_env" }],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "shim_component": { "const": "__pio_env" },
+        "shim_strategy": { "const": "external_empty_build_info_component" },
+        "relaxes_project_components": { "const": false },
+        "top_cmake_sha256": { "$ref": "#/$defs/sha256" },
+        "shim_script": { "type": "string", "minLength": 1 },
+        "shim_script_sha256": { "$ref": "#/$defs/sha256" },
+        "generate_command": { "type": "string", "minLength": 1 },
+        "idf_command_template": {
+          "type": "string",
+          "pattern": "-DIDF_EXTRA_COMPONENT_DIRS=<shim-root>"
+        },
+        "errors": {
+          "type": "array",
+          "maxItems": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "contract_hashes": {
+      "type": "object",
+      "required": [
+        "platformio_ini_sha256",
+        "zero_overhead_abi_sha256",
+        "model_runtime_contract_sha256",
+        "lean_sdkconfig_sha256",
+        "direct_idf_build_info_sha256",
+        "transport_abi_schema_sha256",
+        "transport_abi_manifest_sha256",
+        "firmware_contract_payload_sha256"
+      ],
+      "properties": {
+        "platformio_ini_sha256": { "$ref": "#/$defs/sha256" },
+        "zero_overhead_abi_sha256": { "$ref": "#/$defs/sha256" },
+        "model_runtime_contract_sha256": { "$ref": "#/$defs/sha256" },
+        "lean_sdkconfig_sha256": { "$ref": "#/$defs/sha256" },
+        "direct_idf_build_info_sha256": { "$ref": "#/$defs/sha256" },
+        "transport_abi_schema_sha256": { "$ref": "#/$defs/sha256" },
+        "transport_abi_manifest_sha256": { "$ref": "#/$defs/sha256" },
+        "firmware_contract_payload_sha256": { "$ref": "#/$defs/sha256" }
+      },
+      "additionalProperties": true
+    },
+    "errors": {
+      "type": "array",
+      "maxItems": 0
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "envList": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "prm_esp32_c2_fast_tm_lean",
+          "prm_esp32_c3_fast_tm_lean",
+          "prm_esp32_c6_fast_tm_lean",
+          "prm_esp32_s3_fast_tm_lean",
+          "prm_esp32_p4_fast_tm_lean"
+        ]
+      }
+    },
+    "checkedFile": {
+      "type": "object",
+      "required": ["path", "category", "exists", "forbidden_patterns"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "category": { "enum": ["public_abi", "hot_path", "implementation", "test"] },
+        "exists": { "const": true },
+        "forbidden_patterns": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "function_pointer_table": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

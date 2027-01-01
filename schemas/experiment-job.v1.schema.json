@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment-job.v1",
+  "title": "Persisted experiment job record",
+  "type": "object",
+  "required": [
+    "schema_id",
+    "schema_version",
+    "job_id",
+    "kind",
+    "definition_schema",
+    "definition_schema_id",
+    "source",
+    "status",
+    "created_at",
+    "updated_at",
+    "recovery",
+    "definition",
+    "logs",
+    "result",
+    "events"
+  ],
+  "properties": {
+    "schema_id": { "const": "experiment-job.v1" },
+    "schema_version": { "const": 1 },
+    "job_id": { "type": "string", "pattern": "^job_[0-9]{8}-[0-9]{6}_[0-9a-f]{8}$" },
+    "kind": { "const": "experiment" },
+    "definition_schema": { "const": "ExperimentDefinition" },
+    "definition_schema_id": { "const": "experiment.v1" },
+    "source": { "type": "string", "minLength": 1 },
+    "status": {
+      "enum": [
+        "submitted",
+        "starting",
+        "running",
+        "stopping",
+        "finished",
+        "failed",
+        "cancelled",
+        "interrupted",
+        "rejected"
+      ]
+    },
+    "created_at": { "type": "string" },
+    "updated_at": { "type": "string" },
+    "heartbeat_at": { "type": "string" },
+    "last_heartbeat_at": { "type": "string" },
+    "lifecycle": {
+      "type": "object",
+      "required": ["phase", "updated_at", "heartbeat_at"],
+      "properties": {
+        "phase": {
+          "enum": [
+            "submitted",
+            "preflight",
+            "measuring",
+            "step",
+            "workload",
+            "finalizing",
+            "cleanup",
+            "complete",
+            "stopped",
+            "error",
+            "interrupted_recovery"
+          ]
+        },
+        "message": { "type": "string" },
+        "updated_at": { "type": "string" },
+        "heartbeat_at": { "type": "string" },
+        "details": { "type": "object" },
+        "previous_lifecycle": { "type": ["object", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "lifecycle_details": { "type": "object" },
+    "run_id": { "type": "string" },
+    "run_base": { "type": "string" },
+    "csv_file": { "type": "string" },
+    "meta_file": { "type": "string" },
+    "uart_log_file": { "type": "string" },
+    "workload_run_dir": { "type": "string" },
+    "workload_artifacts": {
+      "type": "object",
+      "properties": {
+        "schema_id": { "const": "experiment-workload-artifacts.v1" },
+        "schema_version": { "const": 1 },
+        "updated_at": { "type": "string" },
+        "run_id": { "type": "string" },
+        "run_base": { "type": "string" },
+        "csv": { "$ref": "#/$defs/fileArtifact" },
+        "meta": { "$ref": "#/$defs/fileArtifact" },
+        "uart_log": { "$ref": "#/$defs/fileArtifact" },
+        "workload_log": { "$ref": "#/$defs/fileArtifact" },
+        "workload_report": { "$ref": "#/$defs/fileArtifact" },
+        "workload_run_dir": {
+          "type": "object",
+          "properties": {
+            "dir": { "type": "string" },
+            "path": { "type": "string" },
+            "exists": { "type": "boolean" }
+          },
+          "additionalProperties": true
+        },
+        "execution_ledger": {
+          "type": "object",
+          "properties": {
+            "path": { "type": ["string", "null"] },
+            "exists": { "type": ["boolean", "null"] },
+            "size_bytes": { "type": ["integer", "null"], "minimum": 0 },
+            "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "workload": { "type": ["object", "null"] },
+    "definition": { "type": "object" },
+    "logs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["file", "size_bytes", "updated_at"],
+        "properties": {
+          "file": { "type": "string" },
+          "size_bytes": { "type": "integer", "minimum": 0 },
+          "updated_at": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "partial_workload_report": {
+          "type": "object",
+          "required": ["file", "size_bytes", "updated_at", "status", "schema", "schema_validation", "summary"],
+          "properties": {
+            "file": { "type": "string", "pattern": "^job_[A-Za-z0-9_-]+\\.workload_report\\.json$" },
+            "size_bytes": { "type": "integer", "minimum": 0 },
+            "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+            "updated_at": { "type": "string" },
+            "status": { "type": ["string", "null"] },
+            "schema": { "type": "object" },
+            "schema_validation": { "type": "object" },
+            "summary": { "type": "object" },
+            "recovery_contract": { "type": "object" }
+          },
+          "additionalProperties": true
+        },
+        "workload_summary": { "type": "object" },
+        "cleanup_evidence": { "$ref": "#/$defs/cleanupEvidence" }
+      },
+      "additionalProperties": true
+    },
+    "cleanup_evidence": { "$ref": "#/$defs/cleanupEvidence" },
+    "recovery": {
+      "type": "object",
+      "required": ["resume_supported", "recovered"],
+      "properties": {
+        "resume_supported": { "type": "boolean" },
+        "recovered": { "type": "boolean" },
+        "recovered_at": { "type": "string" },
+        "previous_status": { "type": "string" },
+        "partial_result_available": { "type": "boolean" },
+        "recovered_workload_report": {
+          "type": ["object", "null"],
+          "properties": {
+            "file": { "type": "string" },
+            "size_bytes": { "type": "integer", "minimum": 0 },
+            "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+            "status": { "type": ["string", "null"] },
+            "updated_at": { "type": ["string", "null"] },
+            "summary": { "type": "object" },
+            "schema_validation_status": { "type": ["string", "null"] },
+            "recovery_contract": { "type": "object" }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["at", "status", "message"],
+        "properties": {
+          "at": { "type": "string" },
+          "status": { "type": ["string", "null"] },
+          "message": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "$defs": {
+    "fileArtifact": {
+      "type": "object",
+      "properties": {
+        "file": { "type": "string" },
+        "path": { "type": "string" },
+        "exists": { "type": "boolean" },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      },
+      "additionalProperties": true
+    },
+    "cleanupEvidence": {
+      "type": "object",
+      "required": ["schema_id", "schema_version", "status", "actions", "errors", "safe_state"],
+      "properties": {
+        "schema_id": { "const": "experiment-cleanup-evidence.v1" },
+        "schema_version": { "const": 1 },
+        "status": { "enum": ["pending", "ok", "partial", "failed"] },
+        "started_at": { "type": ["string", "null"] },
+        "finished_at": { "type": ["string", "null"] },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "attempted", "ok"],
+            "properties": {
+              "name": { "type": "string" },
+              "attempted": { "type": "boolean" },
+              "ok": { "type": "boolean" },
+              "reason": { "type": "string" },
+              "error": { "type": ["string", "null"] }
+            },
+            "additionalProperties": true
+          }
+        },
+        "errors": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "safe_state": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

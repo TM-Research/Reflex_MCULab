@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "esp32-paper-workload-report.publication.v1",
+  "title": "ESP32_Paper strict publication workload report",
+  "type": "object",
+  "required": [
+    "schema_id",
+    "schema_version",
+    "project",
+    "schema",
+    "transport_abi",
+    "device_profiles",
+    "metric_catalog",
+    "requirement_trace",
+    "schema_validation",
+    "execution_ledger",
+    "summary"
+  ],
+  "properties": {
+    "schema_id": { "const": "esp32-paper-workload-report.v1" },
+    "schema_version": { "const": 1 },
+    "project": { "const": "esp32_paper" },
+    "schema": {
+      "type": "object",
+      "required": ["id", "version", "sha256"],
+      "properties": {
+        "id": { "const": "esp32-paper-workload-report.v1" },
+        "version": { "const": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      },
+      "additionalProperties": true
+    },
+    "transport_abi": {
+      "type": "object",
+      "required": ["id", "version", "manifest_sha256", "schema_sha256"],
+      "properties": {
+        "id": { "const": "esp32-paper-transport-abi.v1" },
+        "version": { "const": 1 },
+        "manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "schema_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      },
+      "additionalProperties": true
+    },
+    "device_profiles": {
+      "type": "object",
+      "required": ["id", "version", "manifest_sha256", "schema_sha256"],
+      "properties": {
+        "id": { "const": "esp32-paper-device-profiles.v1" },
+        "version": { "const": 1 },
+        "manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "schema_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      },
+      "additionalProperties": true
+    },
+    "metric_catalog": {
+      "type": "object",
+      "required": ["id", "version", "manifest_sha256", "schema_sha256"],
+      "properties": {
+        "id": { "const": "esp32-paper-metric-catalog.v1" },
+        "version": { "const": 1 },
+        "manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "schema_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      },
+      "additionalProperties": true
+    },
+    "requirement_trace": {
+      "type": "object",
+      "required": ["id", "version", "manifest_sha256", "schema_sha256"],
+      "properties": {
+        "id": { "const": "esp32-paper-requirement-trace.v1" },
+        "version": { "const": 1 },
+        "manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "schema_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      },
+      "additionalProperties": true
+    },
+    "schema_validation": {
+      "type": "object",
+      "required": ["status", "errors"],
+      "properties": {
+        "status": { "const": "ok" },
+        "errors": { "type": "array", "maxItems": 0 }
+      },
+      "additionalProperties": true
+    },
+    "execution_ledger": {
+      "type": "object",
+      "required": ["schema_id", "schema_version", "schema", "status", "plan_sha256", "cells"],
+      "properties": {
+        "schema_id": { "const": "esp32-paper-execution-ledger.v1" },
+        "schema_version": { "const": 1 },
+        "schema": {
+          "type": "object",
+          "required": ["id", "version", "sha256"],
+          "properties": {
+            "id": { "const": "esp32-paper-execution-ledger.v1" },
+            "version": { "const": 1 },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          },
+          "additionalProperties": true
+        },
+        "status": { "const": "ok" },
+        "plan_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "cells": { "type": "array", "minItems": 1 }
+      },
+      "additionalProperties": true
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "publication_ready",
+        "publication_readiness_profile",
+        "matrix_completeness",
+        "repetition_evidence",
+        "serial_certification",
+        "transport_performance_evidence",
+        "runtime_phase_evidence",
+        "power_evidence",
+        "resource_efficiency_evidence",
+        "schema_validation",
+        "evidence_matrix",
+        "evidence_bundle_index",
+        "metrics"
+      ],
+      "properties": {
+        "publication_ready": { "const": "ok" },
+        "metrics": { "type": "array", "minItems": 1 },
+        "matrix_completeness": {
+          "type": "object",
+          "required": ["status"],
+          "properties": { "status": { "const": "ok" } },
+          "additionalProperties": true
+        },
+        "repetition_evidence": {
+          "type": "object",
+          "required": ["status"],
+          "properties": { "status": { "const": "ok" } },
+          "additionalProperties": true
+        },
+        "serial_certification": {
+          "type": "object",
+          "required": ["status"],
+          "properties": { "status": { "const": "ok" } },
+          "additionalProperties": true
+        },
+        "transport_performance_evidence": {
+          "type": "object",
+          "required": ["status"],
+          "properties": { "status": { "const": "ok" } },
+          "additionalProperties": true
+        },
+        "runtime_phase_evidence": {
+          "type": "object",
+          "required": ["status"],
+          "properties": { "status": { "const": "ok" } },
+          "additionalProperties": true
+        },
+        "power_evidence": {
+          "type": "object",
+          "required": ["status"],
+          "properties": { "status": { "const": "ok" } },
+          "additionalProperties": true
+        },
+        "resource_efficiency_evidence": {
+          "type": "object",
+          "required": ["status"],
+          "properties": { "status": { "const": "ok" } },
+          "additionalProperties": true
+        },
+        "schema_validation": {
+          "type": "object",
+          "required": ["status"],
+          "properties": { "status": { "const": "ok" } },
+          "additionalProperties": true
+        },
+        "evidence_matrix": {
+          "type": "object",
+          "required": ["status", "cells"],
+          "properties": {
+            "status": { "const": "ok" },
+            "cells": { "type": "array", "minItems": 1 }
+          },
+          "additionalProperties": true
+        },
+        "evidence_bundle_index": {
+          "type": "object",
+          "required": ["schema", "status", "sha256", "content_address", "entry_count", "entries", "blocking_reasons"],
+          "properties": {
+            "schema": { "const": "esp32-paper-evidence-bundle-index.v1" },
+            "status": { "const": "ok" },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "content_address": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+            "entry_count": { "type": "integer", "minimum": 1 },
+            "entries": { "type": "array", "minItems": 1 },
+            "blocking_reasons": { "type": "object", "maxProperties": 0 }
+          },
+          "additionalProperties": true
+        },
+        "publication_readiness_profile": {
+          "type": "object",
+          "required": [
+            "schema",
+            "profile",
+            "status",
+            "publication_ready",
+            "observed_devices",
+            "required_gates",
+            "blocking_gates",
+            "blocking_gate_count"
+          ],
+          "properties": {
+            "schema": { "const": "esp32-paper-publication-readiness-profile.v1" },
+            "profile": { "const": "gold" },
+            "status": { "const": "ok" },
+            "publication_ready": { "const": "ok" },
+            "observed_devices": {
+              "type": "array",
+              "minItems": 5,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "required_gates": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["name", "status"],
+                "properties": {
+                  "name": { "type": "string", "minLength": 1 },
+                  "status": { "const": "ok" }
+                },
+                "additionalProperties": true
+              }
+            },
+            "blocking_gates": { "type": "array", "maxItems": 0 },
+            "blocking_gate_count": { "const": 0 }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,4 @@
+#!/bin/bash
+cd "$(dirname "$0")"
+export LD_LIBRARY_PATH=$PWD/usr/lib/aarch64-linux-gnu:$PWD/lib/aarch64-linux-gnu
+exec timeout 180 debug/mspdebug -v 3300 -d /dev/serial/by-id/usb-Texas_Instruments_MSP_Tools_Driver_TI_SERIAL-if00 ezfet "$@"

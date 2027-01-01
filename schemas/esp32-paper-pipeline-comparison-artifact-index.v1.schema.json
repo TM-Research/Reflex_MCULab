@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "esp32-paper-pipeline-comparison-artifact-index.v1",
+  "title": "ESP32_Paper pipeline comparison artifact index",
+  "type": "object",
+  "required": ["schema_id", "schema_version", "schema", "updated_at", "latest_sha256", "entries"],
+  "properties": {
+    "schema_id": { "const": "esp32-paper-pipeline-comparison-artifact-index.v1" },
+    "schema_version": { "const": 1 },
+    "schema": { "$ref": "#/$defs/schemaRecord" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "latest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/indexEntry" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "schemaRecord": {
+      "type": "object",
+      "required": ["id", "version", "path", "sha256"],
+      "properties": {
+        "id": { "const": "esp32-paper-pipeline-comparison-artifact-index.v1" },
+        "version": { "const": 1 },
+        "path": {
+          "type": "string",
+          "const": "schemas/esp32-paper-pipeline-comparison-artifact-index.v1.schema.json"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sourceReport": {
+      "type": "object",
+      "required": ["job_id", "file", "sha256"],
+      "properties": {
+        "job_id": { "type": ["string", "null"] },
+        "file": {
+          "type": ["string", "null"],
+          "pattern": "^job_[A-Za-z0-9_-]+\\.workload_report\\.json$"
+        },
+        "sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "indexEntry": {
+      "type": "object",
+      "required": [
+        "sha256",
+        "immutable_file",
+        "latest_file",
+        "size_bytes",
+        "generated_at",
+        "status",
+        "comparison_count",
+        "source_reports"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "immutable_file": {
+          "type": "string",
+          "pattern": "^pipeline_comparisons\\.[0-9a-f]{64}\\.json$"
+        },
+        "latest_file": {
+          "type": "string",
+          "const": "latest_pipeline_comparisons.json"
+        },
+        "size_bytes": { "type": "integer", "minimum": 1 },
+        "generated_at": { "type": ["string", "null"], "format": "date-time" },
+        "status": { "enum": ["ok", "missing", null] },
+        "comparison_count": { "type": ["integer", "null"], "minimum": 0 },
+        "source_reports": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sourceReport" }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

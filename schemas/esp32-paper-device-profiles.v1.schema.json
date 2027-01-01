@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "esp32-paper-device-profiles.v1",
+  "title": "ESP32_Paper five-device profile contract",
+  "type": "object",
+  "required": ["version", "projects"],
+  "properties": {
+    "version": { "const": 1 },
+    "projects": {
+      "type": "array",
+      "contains": {
+        "type": "object",
+        "required": ["name", "supported_devices", "firmware_profiles", "measurement_targets"],
+        "properties": {
+          "name": { "const": "esp32_paper" },
+          "build_system": { "const": "platformio" },
+          "preferred_runner": { "const": "run_all_models.py" },
+          "supported_devices": {
+            "type": "object",
+            "required": ["esp32-p4", "esp32-s3", "esp32-c6", "esp32-c3", "esp32-c2"],
+            "minProperties": 5,
+            "maxProperties": 5,
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "chip",
+                "dashboard_device_id",
+                "serial_port",
+                "console_baud",
+                "runner_baud",
+                "flash_baud",
+                "pio_env",
+                "optimized_pio_env",
+                "espidf_minimal_pio_env",
+                "espidf_minimal_optimized_pio_env",
+                "firmware_framework_abi",
+                "run_all_profile",
+                "bootloader_flash_address",
+                "dashboard_flash_address"
+              ],
+              "properties": {
+                "chip": { "enum": ["esp32p4", "esp32s3", "esp32c6", "esp32c3", "esp32c2"] },
+                "dashboard_device_id": { "type": "string", "pattern": "^esp32-" },
+                "serial_port": { "type": "string", "pattern": "^/dev/ttyCH9344USB[0-9]+$" },
+                "console_baud": { "type": "integer", "minimum": 1 },
+                "runner_baud": { "type": "integer", "minimum": 1 },
+                "flash_baud": { "type": "integer", "minimum": 1 },
+                "pio_env": { "type": "string", "pattern": "^prm_esp32_.*_fast_tm_lean$" },
+                "optimized_pio_env": { "type": "string", "pattern": "^prm_esp32_.*_fast_tm_lean$" },
+                "espidf_minimal_pio_env": { "type": "string", "pattern": "^prm_esp32_.*_fast_tm_lean$" },
+                "espidf_minimal_optimized_pio_env": { "type": "string", "pattern": "^prm_esp32_.*_fast_tm_lean$" },
+                "firmware_framework_abi": { "const": "espidf_minimal" },
+                "run_all_profile": { "type": "string", "pattern": "^prm_esp32_" },
+                "bootloader_flash_address": { "type": "string", "pattern": "^0x[0-9a-fA-F]+$" },
+                "dashboard_flash_address": { "const": "0x10000" }
+              },
+              "additionalProperties": true
+            }
+          },
+          "firmware_profiles": {
+            "type": "object",
+            "required": ["tm_lean"],
+            "properties": {
+              "tm_lean": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          "unsupported_devices_without_new_envs": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "measurement_targets": {
+            "type": "array",
+            "contains": { "const": "uart_effective_bps" }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

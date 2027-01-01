@@ -1,0 +1,62 @@
+{
+  "1": {
+    "board": "MSP430FR2476",
+    "model": "LP-MSP430FR2476",
+    "pin": 17,
+    "serial": "TI_SERIAL",
+    "image": "~/Reflex_MCULab/tools/bench-check/app-ti.bin",
+    "sha256": "c3882fa6b4c1298a8f0f587132a401ed449b25309281ee18a807e6aee68ee332",
+    "method": "TI eZ-FET · SBW",
+    "proof": "Verify 18,810 bytes at 0x8000 and read a fresh UART temperature."
+  },
+  "2": {
+    "board": "AVR64DU32",
+    "model": "EV59F82A",
+    "pin": 27,
+    "serial": "AVR_SERIAL",
+    "image": "~/Reflex_MCULab/tools/avr-test/lab-B.hex",
+    "sha256": "cf27774486b0d36431eba49152afe954948b3c84fedceedba066df30717ee1aa",
+    "method": "TARGET USB · BOOT",
+    "proof": "Verify 3,338 bytes and confirm build B after USB restart."
+  },
+  "3": {
+    "board": "Pico 2 WH",
+    "model": "SC1634",
+    "pin": 22,
+    "serial": "PICO_SERIAL",
+    "image": "~/Reflex_MCULab/tools/bench-check/pico2w.uf2",
+    "sha256": "b41a5dd71de4e5e0aef5adca7c3abd2fc8686f8f4ac8d6fa37a02cc3ce8f2e90",
+    "method": "MicroPython · BOOTSEL",
+    "proof": "Back up 4 MB, verify the UF2 and require PASS 42."
+  },
+  "6": {
+    "board": "EFM8BB51",
+    "model": "BB51-EK2700A",
+    "pin": 25,
+    "serial": "BB51_SERIAL",
+    "image": "~/Reflex_MCULab/tools/bb51-test/break_boot.hex",
+    "sha256": "b86a96a18b286142db0537a77563c6d5a666600d1a8fc0610082e4138f34dcaf",
+    "method": "FTDI · BREAK",
+    "proof": "Require CRC OK and BB51 OK after restart."
+  },
+  "7": {
+    "board": "SiWx917",
+    "model": "SIWX917-DK2605A",
+    "pin": 19,
+    "serial": "SI917_SERIAL",
+    "image": "~/Reflex_MCULab/tools/si917-test/z/lab-G.rps",
+    "sha256": "22d83f0a6f92dce1e3e7487f8905f049211b38136db07ac3911df64e979d8b90",
+    "method": "FTDI · UART1",
+    "proof": "Require build G eafe6f9f with RAM=1 and NWP=1."
+  },
+  "8": {
+    "board": "ESP32-C3",
+    "model": "ESP32-C3",
+    "pin": 26,
+    "serial": "C3_SERIAL",
+    "image": "~/Reflex_MCULab/tools/bench-check/C3-micropython.bin",
+    "sha256": "2970f02578c50e232845329b60ceb1b8266eed88f7a7a798d9ec1c30de9674f8",
+    "method": "USB Serial/JTAG · esptool",
+    "proof": "Verify the image, computed reply and three BEAT lines."
+  }
+}

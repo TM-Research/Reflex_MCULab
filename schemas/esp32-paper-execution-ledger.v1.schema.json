@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "esp32-paper-execution-ledger.v1",
+  "title": "ESP32 Paper Execution Ledger",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_id",
+    "schema_version",
+    "status",
+    "plan_sha256",
+    "created_at",
+    "updated_at",
+    "cell_count",
+    "cells"
+  ],
+  "properties": {
+    "schema_id": { "const": "esp32-paper-execution-ledger.v1" },
+    "schema_version": { "const": 1 },
+    "status": { "enum": ["pending", "running", "partial", "ok", "failed", "stopped"] },
+    "plan_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "created_at": { "type": "string", "minLength": 1 },
+    "updated_at": { "type": "string", "minLength": 1 },
+    "cell_count": { "type": "integer", "minimum": 0 },
+    "completed_count": { "type": "integer", "minimum": 0 },
+    "failed_count": { "type": "integer", "minimum": 0 },
+    "partial_count": { "type": "integer", "minimum": 0 },
+    "cells": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "device",
+          "phase",
+          "status",
+          "attempts"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "device": { "type": "string", "minLength": 1 },
+          "phase": { "enum": ["build", "stage", "flash", "prepare", "serial_adapter_benchmark", "smoke", "study", "fault_drill"] },
+          "dataset": { "type": ["string", "null"] },
+          "transport": { "type": ["string", "null"] },
+          "models": { "type": "array", "items": { "type": "string" } },
+          "runs": { "type": ["integer", "null"], "minimum": 1 },
+          "run_index_start": { "type": ["integer", "null"], "minimum": 1 },
+          "dry_run": { "type": "boolean" },
+          "status": { "enum": ["pending", "running", "ok", "partial", "failed", "skipped", "stopped"] },
+          "attempts": { "type": "integer", "minimum": 0 },
+          "started_at": { "type": ["string", "null"] },
+          "finished_at": { "type": ["string", "null"] },
+          "duration_s": { "type": ["number", "null"], "minimum": 0 },
+          "error": { "type": ["string", "null"] },
+          "tag_prefix": { "type": ["string", "null"] },
+          "log_file": { "type": ["string", "null"] },
+          "result_files": { "type": "array", "items": { "type": "string" } },
+          "retry_attempts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "attempt": { "type": "integer", "minimum": 1 },
+                "status": { "type": ["string", "null"] },
+                "tag_prefix": { "type": "string" },
+                "runs": { "type": ["integer", "null"], "minimum": 1 },
+                "run_index_start": { "type": ["integer", "null"], "minimum": 1 },
+                "result_discovery": { "type": ["string", "null"] },
+                "result_files": { "type": "array", "items": { "type": "string" } },
+                "metrics_count": { "type": "integer", "minimum": 0 },
+                "error": { "type": ["string", "null"] },
+                "reset_before_attempt": { "type": ["object", "null"], "additionalProperties": true },
+                "retry_for_cell": { "type": ["string", "null"] }
+              }
+            }
+          },
+          "exhaustion_blockers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": ["reason"],
+              "properties": {
+                "reason": { "type": "string", "minLength": 1 },
+                "attempts": { "type": "integer", "minimum": 0 },
+                "retry_attempts": { "type": "integer", "minimum": 0 },
+                "metrics_count": { "type": "integer", "minimum": 0 },
+                "missing_ranges": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "required": ["run_index_start", "runs"],
+                    "properties": {
+                      "run_index_start": { "type": "integer", "minimum": 1 },
+                      "runs": { "type": "integer", "minimum": 1 }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "artifact_proof": {
+            "type": ["object", "null"],
+            "additionalProperties": true,
+            "properties": {
+              "status": { "enum": ["ok", "partial", "missing", "failed", "dry_run", "skipped"] },
+              "schema": {
+                "enum": [
+                  "esp32-paper-physical-fault-drill-proof.v1",
+                  "esp32-paper-build-artifact-proof.v1",
+                  null
+                ]
+              },
+              "source": { "type": "string" },
+              "input_sha256": { "type": ["string", "null"] },
+              "firmware_source_sha256": { "type": ["string", "null"] },
+              "artifact_freshness_status": { "type": ["string", "null"] },
+              "flash_ready": { "type": ["boolean", "null"] },
+              "build_skipped": { "type": ["boolean", "null"] },
+              "artifact_count": { "type": ["integer", "null"], "minimum": 0 },
+              "reason": { "type": ["string", "null"] },
+              "board_attestation_status": { "type": ["string", "null"] },
+              "board_attestation": {
+                "type": ["object", "null"],
+                "additionalProperties": true,
+                "properties": {
+                  "schema_id": { "const": "esp32-paper-board-flash-attestation.v1" },
+                  "schema_version": { "const": 1 },
+                  "status": { "enum": ["ok", "partial", "missing", "failed", "dry_run"] },
+                  "method": { "type": "string" },
+                  "reason": { "type": "string" },
+                  "input_sha256": { "type": ["string", "null"] },
+                  "firmware_source_sha256": { "type": ["string", "null"] },
+                  "artifact_freshness_status": { "type": ["string", "null"] },
+                  "flash_ready": { "type": ["boolean", "null"] },
+                  "images": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+                  "created_at": { "type": "string" }
+                }
+              }
+            }
+          },
+          "repetition_summary": {
+            "type": ["object", "null"],
+            "additionalProperties": true,
+            "properties": {
+              "status": { "enum": ["ok", "partial", "missing", "failed", "dry_run"] },
+              "requested": { "type": "integer", "minimum": 0 },
+              "successful_min": { "type": "integer", "minimum": 0 },
+              "failed_total": { "type": "integer", "minimum": 0 },
+              "missing_total": { "type": "integer", "minimum": 0 },
+              "retry_needed": { "type": "boolean" },
+              "retry_policy": { "type": "string" },
+              "missing_run_indices": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+              "per_model": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": ["model", "requested", "successful", "failed", "missing"],
+                  "properties": {
+                    "model": { "type": "string" },
+                    "requested": { "type": "integer", "minimum": 0 },
+                    "successful": { "type": "integer", "minimum": 0 },
+                    "failed": { "type": "integer", "minimum": 0 },
+                    "missing": { "type": "integer", "minimum": 0 },
+                    "observed_run_indices": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+                    "missing_run_indices": { "type": "array", "items": { "type": "integer", "minimum": 1 } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

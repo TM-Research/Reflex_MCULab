@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "esp32-paper-verification-cache.v1",
+  "title": "ESP32_Paper verification cache evidence",
+  "type": "object",
+  "required": ["schema", "schema_record", "status", "devices"],
+  "properties": {
+    "schema": { "const": "esp32-paper-verification-cache.v1" },
+    "schema_record": {
+      "type": "object",
+      "required": ["id", "version", "path", "sha256"],
+      "properties": {
+        "id": { "const": "esp32-paper-verification-cache.v1" },
+        "version": { "const": 1 },
+        "path": { "const": "schemas/esp32-paper-verification-cache.v1.schema.json" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      },
+      "additionalProperties": false
+    },
+    "status": { "enum": ["reused", "build_required", "partial", "missing"] },
+    "devices": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "algorithm",
+          "cache_key_formula",
+          "status",
+          "input_sha256",
+          "complete_artifacts",
+          "flash_ready",
+          "no_build_requested",
+          "build_skipped",
+          "build_skip_reason",
+          "reuse_policy",
+          "artifact_count",
+          "artifact_freshness_status",
+          "compatibility_sha256",
+          "firmware_contract_schema_sha256",
+          "firmware_contract_payload_sha256",
+          "transport_abi_schema_sha256",
+          "transport_abi_manifest_sha256",
+          "device_profiles_schema_sha256",
+          "device_profiles_manifest_sha256",
+          "metric_catalog_schema_sha256",
+          "metric_catalog_manifest_sha256",
+          "requirement_trace_schema_sha256",
+          "requirement_trace_manifest_sha256",
+          "firmware_source_sha256",
+          "firmware_source_file_count"
+        ],
+        "properties": {
+          "algorithm": { "const": "esp32-paper-build-cache-v1" },
+          "cache_key_formula": { "const": "sha256(stable_json(build_cache_inputs))" },
+          "status": { "enum": ["reused", "build_required"] },
+          "input_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "complete_artifacts": { "type": "boolean" },
+          "flash_ready": { "type": "boolean" },
+          "no_build_requested": { "type": "boolean" },
+          "build_skipped": { "type": "boolean" },
+          "build_skip_reason": { "type": "string", "minLength": 1 },
+          "reuse_policy": { "type": "string", "minLength": 1 },
+          "artifact_count": { "type": "integer", "minimum": 0 },
+          "artifact_freshness_status": {
+            "enum": ["source_matched", "unproven", "stale_source", "stale_artifact"]
+          },
+          "compatibility_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "firmware_contract_schema_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "firmware_contract_payload_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "transport_abi_schema_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "transport_abi_manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "device_profiles_schema_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "device_profiles_manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "metric_catalog_schema_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "metric_catalog_manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "requirement_trace_schema_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "requirement_trace_manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "firmware_source_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "firmware_source_file_count": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

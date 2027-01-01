@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "esp32-paper-requirement-trace.v1",
+  "title": "ESP32_Paper requirement trace",
+  "type": "object",
+  "required": ["schema_id", "schema_version", "requirements"],
+  "properties": {
+    "schema_id": { "const": "esp32-paper-requirement-trace.v1" },
+    "schema_version": { "const": 1 },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "scope", "evidence_paths", "verification_steps"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^REQ-[A-Z0-9-]+$" },
+          "title": { "type": "string", "minLength": 1 },
+          "scope": {
+            "enum": ["firmware", "transport", "runtime", "model", "metrics", "power", "recovery", "frontend"]
+          },
+          "evidence_paths": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "verification_steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["name", "command", "cache_key", "wall_clock_policy", "proves"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1 },
+                "command": { "type": "string", "minLength": 1 },
+                "cache_key": { "type": "string", "minLength": 1 },
+                "wall_clock_policy": { "type": "string", "minLength": 1 },
+                "proves": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": { "type": "string", "minLength": 1 }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "frontend_paths": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "publication_gates": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
