@@ -77,7 +77,15 @@ try {
     await p.locator(".flashGuide summary").click();
     assert.equal(
       await p.locator(".flashGuide pre").innerText(),
-      "python3 ~/Reflex_MCULab/scripts/bench-preflight.py " + [1, 2, 3, 6, 7, 8][i],
+      "python3 ~/Reflex_MCULab/scripts/bench-preflight.py " +
+        [1, 2, 3, 6, 7, 8][i],
+    );
+    const boardFile = "IN" + [1, 2, 3, 6, 7, 8][i] + ".md";
+    const boardDownload = p.waitForEvent("download");
+    await p.locator('.flashGuide a[download="' + boardFile + '"]').click();
+    assert.equal(
+      await fs.readFile(await (await boardDownload).path(), "utf8"),
+      await fs.readFile("../docs/boards/" + boardFile, "utf8"),
     );
     if (i === 1) {
       for (const [width, height] of [

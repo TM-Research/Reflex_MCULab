@@ -3,14 +3,23 @@ import { BookOpen, Download } from "lucide-react";
 import targets from "./targets.json";
 import guide from "../README-AI.md?raw";
 
-export function GuideDownload() {
+const procedures = import.meta.glob("../docs/boards/IN*.md", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+
+export function GuideDownload({ relay } = {}) {
+  const text = relay ? procedures["../docs/boards/IN" + relay + ".md"] : guide;
+  const file = relay ? "IN" + relay + ".md" : "README-AI.md";
   return (
     <a
       className="guideDownload"
-      download="README-AI.md"
-      href={"data:text/markdown;charset=utf-8," + encodeURIComponent(guide)}
+      download={file}
+      href={"data:text/markdown;charset=utf-8," + encodeURIComponent(text)}
     >
-      <Download size={15} /> AI guide
+      <Download size={15} />{" "}
+      {relay ? "IN" + relay + " instructions" : "AI guide"}
     </a>
   );
 }
@@ -43,14 +52,14 @@ export function FlashGuide({ channel, stats }) {
         <b>1. Check on the Pi</b>
         <pre>python3 ~/Reflex_MCULab/scripts/bench-preflight.py {n}</pre>
         <p>Read-only. Only IN{n} should be on. Stop on any mismatch.</p>
-        <b>2. Follow the AI guide</b>
+        <b>2. Use the board instructions</b>
         <p>
-          Use shared initialization, bench setup and the IN{n} section. Keep
-          power stable through restart.
+          Download IN{n} below. Run the write block only for a requested
+          refresh. Keep power stable through restart.
         </p>
         <b>3. Verify</b>
         <p>{t.proof}</p>
-        <GuideDownload />
+        <GuideDownload relay={n} /> <GuideDownload />
       </div>
     </details>
   );

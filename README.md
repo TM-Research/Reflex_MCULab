@@ -1,5 +1,11 @@
 # Reflex_MCULab
 
+**[Start here](START-HERE.md)** · [Operator guide](README-AI.md) · [Energy capture](README-PPK2.md)
+
+Open the [simulator setup](#run-the-dashboard) for a fresh install. For a verified firmware refresh, choose one board below.
+
+[MSP430FR2476](docs/boards/IN1.md) · [AVR64DU32](docs/boards/IN2.md) · [Pico 2 WH](docs/boards/IN3.md) · [EFM8BB51](docs/boards/IN6.md) · [SiWx917](docs/boards/IN7.md) · [ESP32-C3](docs/boards/IN8.md)
+
 A Raspberry Pi 5 bench for flashing firmware, checking serial communication and measuring energy across six development boards. Two Nordic Power Profiler Kit II (PPK2) meters let you monitor **two boards at once**, one per bank.
 
 ## Dashboard

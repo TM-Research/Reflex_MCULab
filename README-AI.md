@@ -6,11 +6,17 @@ Use this template only on a configured Raspberry Pi. The paths assume a checkout
 
 This is a reference for a provisioned bench. All serial numbers are placeholders. Stop until the local mapping, image hashes, toolchains, paths and physical wiring have been verified. See README.md for setup. No binary images are bundled.
 
+## Quick route
+
+**Fresh clone** — Start with the [dashboard simulator](README.md#run-the-dashboard). It works without boards. Real flashing needs the [board tools](tools/README.md), correct local IDs, firmware images and bootloaders. The public templates deliberately block until provisioned. Never point them at the existing Pi service.
+
+Open [Start here](START-HERE.md) and choose the exact board for a single self-contained procedure. The sections below are the manual alternative. Use only one route per job. If reading a standalone dashboard download, open `~/Reflex_MCULab/START-HERE.md` on the Pi.
+
 ## Start here on the Pi
 
 1. Identify the board and task. A status request permits a read-only check. Flash only for a requested write. The recipes below refresh the exact local lab images in `dashboard/targets.json`. They do not install arbitrary models.
 2. For a status check use `curl -fsS http://127.0.0.1:8000/api/status` and `ls -l /dev/serial/by-id/`. For a powered target run `python3 ~/Reflex_MCULab/scripts/bench-preflight.py 2` with its actual relay number. This command reads status, USB links and the image digest. It never powers, resets or flashes a board. Success does not establish target communication.
-3. For a flash job use a new noninteractive Bash process, run **Shared initialization**, **Bench setup**, only the requested board section, then **Measurement and completion**. Set TARGET_RELAY explicitly. Never execute this entire document. Run a new process per board. Verify the current hardware state before each operation.
+3. For a manual flash job use a new noninteractive Bash process, run **Shared initialization**, **Bench setup**, only the requested board section, then **Measurement and completion**. Set TARGET_RELAY explicitly. Never execute this entire document. Run a new process per board. Verify the current hardware state before each operation.
 4. Return BLOCKED on a mismatch or missing requirement. Return FAIL on a failed write or test. Keep power stable if a write may still be running. Never try a different port, force erase, switch other relays or bypass an image mismatch. Stop the queue on uncertain state.
 5. Record fresh evidence. The 2027-01-01 test passed flash and communication on IN1, IN2, IN3, IN6, IN7 and IN8. Dashboard saved values are historical. Only a fresh successful write, verification and application response earn a new flash PASS. Record an already-installed image as SKIPPED.
 
